@@ -26,7 +26,7 @@
       --accent-border: rgba(176, 147, 106, 0.52);
       --btn-primary-bg: #9c7f57;
       --btn-primary-text: #ffffff;
-      --col-cam: #6b99a8;
+      --col-cam: #9ca3af;
       --col-nvr: #c49a5c;
       --col-sw: #5d9b8e;
       --col-ok: #4d9a73;
@@ -56,7 +56,7 @@
       --accent-border: rgba(138, 109, 70, 0.45);
       --btn-primary-bg: #262420;
       --btn-primary-text: #faf9f6;
-      --col-cam: #3b6978;
+      --col-cam: #4b5563;
       --col-nvr: #8c6230;
       --col-sw: #2f6f62;
       --col-ok: #2e7d5b;
@@ -296,6 +296,11 @@
         <span id="theme-text" class="hidden md:inline">กลางวัน</span>
       </button>
 
+      <button id="btn-export-image" title="ส่งออกภาพความละเอียดสูง (PNG / SVG)" class="cad-btn h-8 px-2 sm:px-2.5 rounded-md text-xs flex items-center gap-1.5">
+        <i class="fa-regular fa-image"></i>
+        <span class="hidden md:inline">ส่งออกภาพ</span>
+      </button>
+
       <button id="btn-export" title="ส่งออกไฟล์ JSON" class="cad-btn h-8 px-2 sm:px-2.5 rounded-md text-xs flex items-center gap-1.5">
         <i class="fa-solid fa-upload"></i>
         <span class="hidden lg:inline">ส่งออกไฟล์</span>
@@ -347,7 +352,7 @@
     <!-- CENTER INTERACTIVE CANVAS -->
     <main id="canvas-wrapper" class="flex-1 relative overflow-hidden canvas-container">
       <!-- Floating Top-Left Bar -->
-      <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 max-w-[94%]">
+      <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 max-w-[60%] sm:max-w-[58%]">
         <div id="mode-banner" class="cad-panel border border-cad shadow-sm rounded-md px-2.5 h-8 flex items-center gap-2 text-xs min-w-0">
           <span id="banner-dot" class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--accent-main);"></span>
           <span id="banner-text" class="text-sub truncate">1. ภาพรวม: คลิกที่อุปกรณ์หรือสายสัญญาณเพื่อดูรายละเอียด</span>
@@ -358,6 +363,11 @@
             ยกเลิก
           </button>
         </div>
+      </div>
+
+      <!-- Floating Top-Right Floor Switcher (ชั้น 1 / ชั้น 2 / ชั้น 3 +) -->
+      <div id="floor-switcher-bar" class="absolute top-2.5 right-2.5 z-10 cad-panel border border-cad shadow-sm rounded-md p-0.5 flex items-center gap-0.5 text-xs max-w-[38%] sm:max-w-[40%] overflow-x-auto">
+        <!-- Populated dynamically by renderFloorSwitcher() -->
       </div>
 
       <!-- Floating Bottom-Left Controls: Zoom, Snap & Ortho -->
@@ -375,10 +385,17 @@
           <span class="hidden sm:inline">พอดีจอ</span>
         </button>
         <div class="w-px h-4 bg-current opacity-20 mx-0.5"></div>
-        <button id="btn-toggle-snap" title="ดูดติดเส้นตาราง (1.0 m.)" class="px-2 h-8 rounded border text-xs flex items-center gap-1 cad-tool-active">
+        <button id="btn-toggle-snap" title="ดูดติดเส้นตาราง" class="px-2 h-8 rounded border text-xs flex items-center gap-1 cad-tool-active">
           <i class="fa-solid fa-magnet text-xs"></i>
           <span class="hidden sm:inline">Snap</span>
         </button>
+        <select id="select-grid-step" title="ความละเอียดจุดวาง (PCB / CAD Grid)" class="cad-input h-8 rounded px-1.5 text-[11px] font-mono-num cursor-pointer">
+          <option value="10">1.0m</option>
+          <option value="5" selected>0.5m</option>
+          <option value="2">0.2m</option>
+          <option value="1">0.1m (ละเอียด)</option>
+          <option value="0.5">0.05m (PCB)</option>
+        </select>
         <button id="btn-toggle-ortho" title="ล็อกเส้นตรง 90 องศา (กด Shift ค้าง)" class="px-2 h-8 rounded border border-transparent text-xs flex items-center gap-1 text-dim hover:text-main">
           <i class="fa-solid fa-ruler-combined text-xs"></i>
           <span class="hidden sm:inline">90°</span>
@@ -387,11 +404,7 @@
 
       <!-- Floating Cable Legend (Bottom-Right, Hidden on small mobile) -->
       <div id="cable-legend-box" class="hidden md:flex absolute bottom-2.5 right-2.5 z-10 cad-panel border border-cad px-2.5 h-8 rounded-md shadow-sm items-center gap-3 text-[11px] text-sub">
-        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5" style="background:#65a30d"></span>Cat5e</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5" style="background:#9333ea"></span>Cat6</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5" style="background:#0d9488"></span>Cat6A</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed" style="border-color:#ea580c"></span>Fiber</span>
-        <span class="text-dim border-l border-cad pl-2.5">1 ช่อง = 1 m.</span>
+        <!-- Populated dynamically to reflect theme & custom cable colors -->
       </div>
 
       <!-- SVG CAD STAGE -->
@@ -412,10 +425,10 @@
             <path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="#b5403a" stroke-width="1.35" stroke-linecap="round" />
           </pattern>
 
-          <!-- Camera FOV Gradient -->
+          <!-- Camera FOV Gradient (Light Gray) -->
           <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
-            <stop offset="0%" stop-color="#3b6978" stop-opacity="0.24" />
-            <stop offset="100%" stop-color="#3b6978" stop-opacity="0.02" />
+            <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
           </radialGradient>
         </defs>
 
@@ -501,6 +514,81 @@
     </div>
   </div>
 
+  <!-- EXPORT IMAGE MODAL (SVG Vector / Ultra-HD PNG) -->
+  <div id="export-image-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="cad-panel border border-cad rounded-lg max-w-md w-full p-4 shadow-xl space-y-3.5 text-xs">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-md border border-cad cad-card flex items-center justify-center shrink-0" style="color: var(--accent-text);">
+            <i class="fa-regular fa-image text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-main">ส่งออกภาพผังความละเอียดสูง</h3>
+            <p class="text-[11px] text-dim mt-0.5">เลือกฟอร์แมตที่คมชัดเมื่อซูมและเปิดดูได้ทุกอุปกรณ์</p>
+          </div>
+        </div>
+        <button id="btn-close-export-img" class="text-dim hover:text-main w-7 h-7 rounded flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] text-dim block">รูปแบบไฟล์ภาพ</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-img-fmt="png" class="exp-img-fmt-btn text-left p-2.5 rounded-md border transition cad-tool-active">
+            <div class="font-semibold text-main flex items-center gap-1.5">
+              <i class="fa-solid fa-file-image" style="color: var(--accent-text);"></i>
+              <span>PNG Ultra-HD</span>
+            </div>
+            <div class="text-[10px] text-dim mt-1 leading-snug">เปิดดูได้ทุกอุปกรณ์ 100% (มือถือ, iPad, LINE, คอม) ซูมคมชัด ~4K-5K</div>
+          </button>
+          <button type="button" data-img-fmt="svg" class="exp-img-fmt-btn text-left p-2.5 rounded-md border transition cad-tool-idle">
+            <div class="font-semibold text-main flex items-center gap-1.5">
+              <i class="fa-solid fa-bezier-curve" style="color: var(--col-sw);"></i>
+              <span>SVG เวกเตอร์</span>
+            </div>
+            <div class="text-[10px] text-dim mt-1 leading-snug">ซูมได้ไม่จำกัด ไม่แตก 100% ไฟล์เล็ก เปิดผ่านเบราว์เซอร์ทุกเครื่อง</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] text-dim block">ขอบเขตชั้นที่ต้องการส่งออก</label>
+        <div class="grid grid-cols-2 gap-1.5 cad-input p-0.5 rounded-md text-[11px]">
+          <button type="button" data-img-scope="current" class="exp-img-scope-btn py-1.5 rounded font-medium cad-sub-active">เฉพาะชั้นปัจจุบัน</button>
+          <button type="button" data-img-scope="all" class="exp-img-scope-btn py-1.5 rounded font-medium cad-sub-idle">รวมทุกชั้นที่มีข้อมูล</button>
+        </div>
+      </div>
+
+      <div class="cad-card border rounded-md p-2.5 space-y-2 text-[11px]">
+        <label class="flex items-center gap-2 cursor-pointer text-sub">
+          <input type="checkbox" id="exp-img-grid" checked class="accent-amber-600" />
+          <span>แสดงเส้นตารางกริด (1 ช่อง = 1 m.)</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer text-sub">
+          <input type="checkbox" id="exp-img-header" checked class="accent-amber-600" />
+          <span>แสดงชื่อชั้น, สรุปจำนวนอุปกรณ์ และแถบสีสาย (Legend)</span>
+        </label>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] text-dim block">ชื่อไฟล์ภาพ</label>
+        <div class="flex items-center gap-1.5">
+          <input id="exp-img-filename" type="text" class="cad-input flex-1 rounded-md px-2.5 py-1.5 text-xs font-mono-num" placeholder="sentinel_cad" />
+          <span id="exp-img-ext" class="text-xs text-dim font-mono-num shrink-0">.png</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-export-img" class="cad-btn px-3 py-1.5 rounded-md text-xs">ยกเลิก</button>
+        <button id="btn-confirm-export-img" class="cad-btn-primary px-3.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i>
+          <span>ดาวน์โหลดภาพ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONSTANTS, SCALE (10 px = 1.0 m.) & TECHNICAL CAD PALETTE
@@ -512,7 +600,7 @@
     const WALL_STYLES = {
       solid: { label: 'กำแพงทึบ (โครงสร้างหลัก)', strokeNight: '#dedad0', strokeDay: '#24221e', width: 6, dash: '' },
       partition: { label: 'ผนังเบา / กั้นห้อง', strokeNight: '#9c968a', strokeDay: '#59544b', width: 3.5, dash: '' },
-      fence: { label: 'แนวรั้ว / ตะแกรง', strokeNight: '#bfb9ac', strokeDay: '#47433c', width: 3, dash: '8,5' },
+      fence: { label: 'แนวรั้ว / ตะแกรง', strokeNight: '#78716c', strokeDay: '#141210', width: 3.2, dash: '' },
       road: { label: 'แนวถนน / เส้นจราจร', strokeNight: '#6e6a61', strokeDay: '#7d786d', width: 2.5, dash: '12,6' }
     };
 
@@ -525,14 +613,46 @@
     };
 
     const CABLE_STYLES = {
-      cat5e: { label: 'LAN Cat5e (UTP)', color: '#65a30d', dash: '', width: 2.6 },
-      cat6: { label: 'LAN Cat6 (UTP)', color: '#9333ea', dash: '', width: 3 },
-      cat6a: { label: 'LAN Cat6A (Shielded)', color: '#0d9488', dash: '', width: 3.4 },
-      fiber: { label: 'Fiber Optic (Single-mode)', color: '#ea580c', dash: '8,4', width: 3 }
+      cat5e: { label: 'LAN Cat5e (UTP)', shortLabel: 'Cat5e', colorNight: '#84cc16', colorDay: '#4d7c0f', dash: '', width: 1.7 },
+      cat6: { label: 'LAN Cat6 (UTP)', shortLabel: 'Cat6', colorNight: '#a855f7', colorDay: '#7e22ce', dash: '', width: 2.0 },
+      cat6a: { label: 'LAN Cat6A (Shielded)', shortLabel: 'Cat6A', colorNight: '#2dd4bf', colorDay: '#0f766e', dash: '', width: 2.3 },
+      fiber: { label: 'Fiber Optic (Single-mode)', shortLabel: 'Fiber', colorNight: '#fb923c', colorDay: '#c2410c', dash: '7,4', width: 2.0 }
     };
 
+    const CABLE_COLOR_PRESETS = [
+      '#84cc16', '#4d7c0f', '#22c55e', '#2dd4bf', '#0f766e',
+      '#38bdf8', '#2563eb', '#a855f7', '#7e22ce', '#ec4899',
+      '#fb923c', '#c2410c', '#ef4444', '#eab308', '#94a3b8'
+    ];
+
+    function getCableTypeColor(type) {
+      const style = CABLE_STYLES[type] || CABLE_STYLES.cat6;
+      if (state.cableColors && state.cableColors[type]) return state.cableColors[type];
+      return state.theme === 'day' ? style.colorDay : style.colorNight;
+    }
+
+    function getCableColor(cable) {
+      if (cable && cable.color) return cable.color;
+      return getCableTypeColor(cable ? cable.type : 'cat6');
+    }
+
+    function getCableWidth(cable) {
+      if (cable && Number.isFinite(cable.width) && cable.width > 0) return cable.width;
+      const style = CABLE_STYLES[cable ? cable.type : 'cat6'] || CABLE_STYLES.cat6;
+      return +(style.width * (state.cableWidthScale || 1)).toFixed(2);
+    }
+
+    function getCameraScale(dev) {
+      if (dev && Number.isFinite(dev.scale) && dev.scale > 0) return dev.scale;
+      return state.defaultCameraScale || 1.0;
+    }
+
+    function genId(prefix) {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
     const DEVICE_META = {
-      camera: { label: 'กล้อง CCTV', color: '#3b6978', icon: 'fa-video' },
+      camera: { label: 'กล้อง CCTV', color: '#4b5563', icon: 'fa-video' },
       nvr: { label: 'เครื่องบันทึก NVR', color: '#8c6230', icon: 'fa-server' },
       switch: { label: 'Switch Hub / PoE', color: '#2f6f62', icon: 'fa-network-wired' }
     };
@@ -565,7 +685,12 @@
       doorMode: 'swing',
       slideDir: 'right',
       cableType: 'cat6',
+      cableIsMain: false,
+      cableColors: {}, // Optional per-type color overrides; falls back to theme-aware defaults
+      cableWidthScale: 1.0,
+      defaultCameraScale: 1.0,
       snapGrid: true,
+      gridStep: 5, // px per snap step (10=1m, 5=0.5m, 2=0.2m, 1=0.1m, 0.5=0.05m)
       orthoMode: false,
       visibility: {
         cables: true,
@@ -590,10 +715,144 @@
       viewport: { x: 60, y: 50, scale: 0.9 },
       selectedId: null,
       selectedType: null,
+      activeFloorId: 'floor-1',
+      floors: [],
       structures: [],
       devices: [],
       cables: []
     };
+
+    function createEmptyBgImage() {
+      return { dataUrl: null, x: 100, y: 80, width: 800, height: 480, opacity: 0.35, locked: false };
+    }
+
+    function createEmptyFloor(id, name) {
+      return {
+        id: id || genId('floor'),
+        name: name || 'ชั้นใหม่',
+        structures: [],
+        devices: [],
+        cables: [],
+        bgImage: createEmptyBgImage()
+      };
+    }
+
+    function createDefaultFloors(floor1Data = null) {
+      const f1 = createEmptyFloor('floor-1', 'ชั้น 1');
+      if (floor1Data) {
+        f1.structures = Array.isArray(floor1Data.structures) ? floor1Data.structures : [];
+        f1.devices = Array.isArray(floor1Data.devices) ? floor1Data.devices : [];
+        f1.cables = Array.isArray(floor1Data.cables) ? floor1Data.cables : [];
+        if (floor1Data.bgImage) f1.bgImage = { ...createEmptyBgImage(), ...floor1Data.bgImage };
+      }
+      const f2 = createEmptyFloor('floor-2', 'ชั้น 2');
+      const f3 = createEmptyFloor('floor-3', 'ชั้น 3');
+      return [f1, f2, f3];
+    }
+
+    function getActiveFloor() {
+      if (!Array.isArray(state.floors) || state.floors.length === 0) {
+        state.floors = createDefaultFloors();
+        state.activeFloorId = state.floors[0].id;
+      }
+      let fl = state.floors.find(f => f.id === state.activeFloorId);
+      if (!fl) {
+        fl = state.floors[0];
+        state.activeFloorId = fl.id;
+      }
+      return fl;
+    }
+
+    function syncActiveFloorFromState() {
+      const fl = getActiveFloor();
+      fl.structures = state.structures;
+      fl.devices = state.devices;
+      fl.cables = state.cables;
+      fl.bgImage = state.bgImage;
+      return fl;
+    }
+
+    function applyActiveFloorToState(floorId) {
+      if (floorId) state.activeFloorId = floorId;
+      const fl = getActiveFloor();
+      state.structures = fl.structures;
+      state.devices = fl.devices;
+      state.cables = fl.cables;
+      state.bgImage = fl.bgImage || createEmptyBgImage();
+      fl.bgImage = state.bgImage;
+      return fl;
+    }
+
+    function switchFloor(floorId) {
+      if (floorId === state.activeFloorId) return;
+      syncActiveFloorFromState();
+      cancelActiveDrawing();
+      state.selectedId = null;
+      state.selectedType = null;
+      document.getElementById('right-sidebar').classList.add('hidden');
+      applyActiveFloorToState(floorId);
+      updateBanner();
+      renderLeftPanel();
+      renderAll();
+      scheduleAutoSave(false);
+    }
+
+    function addNewFloor() {
+      syncActiveFloorFromState();
+      pushHistory();
+      const nextNum = state.floors.length + 1;
+      const newFl = createEmptyFloor(genId('floor'), `ชั้น ${nextNum}`);
+      state.floors.push(newFl);
+      switchFloor(newFl.id);
+      scheduleAutoSave(true);
+    }
+
+    function deleteFloor(floorId) {
+      if (!Array.isArray(state.floors) || state.floors.length <= 1) {
+        showModal({ title: 'ไม่สามารถลบชั้นได้', desc: 'ต้องมีอย่างน้อย 1 ชั้นในโปรเจกต์', showCancel: false });
+        return;
+      }
+      const idx = state.floors.findIndex(f => f.id === floorId);
+      if (idx === -1) return;
+      const target = state.floors[idx];
+      showModal({
+        title: `ลบ "${target.name}" ออกจากผัง`,
+        desc: `ต้องการลบ "${target.name}" และข้อมูลทั้งหมดในชั้นนี้ออกถาวรหรือไม่? (สามารถกด Undo ย้อนกลับได้)`,
+        confirmText: 'ลบชั้นนี้',
+        onConfirm: () => {
+          syncActiveFloorFromState();
+          pushHistory();
+          state.floors.splice(idx, 1);
+          const nextFl = state.floors[Math.min(idx, state.floors.length - 1)];
+          cancelActiveDrawing();
+          state.selectedId = null;
+          state.selectedType = null;
+          document.getElementById('right-sidebar').classList.add('hidden');
+          applyActiveFloorToState(nextFl.id);
+          updateBanner();
+          renderLeftPanel();
+          renderAll();
+          scheduleAutoSave(true);
+        }
+      });
+    }
+
+    function copyStructureFromFloor(sourceFloorId) {
+      syncActiveFloorFromState();
+      const src = state.floors.find(f => f.id === sourceFloorId);
+      const cur = getActiveFloor();
+      if (!src || !cur || src.id === cur.id) return;
+      if (!src.structures.length) {
+        showModal({ title: 'ไม่มีโครงสร้างให้คัดลอก', desc: `${src.name} ยังไม่มีข้อมูลโครงสร้าง`, showCancel: false });
+        return;
+      }
+      pushHistory();
+      const cloned = JSON.parse(JSON.stringify(src.structures)).map(s => ({ ...s, id: genId('st') }));
+      state.structures = [...state.structures, ...cloned];
+      syncActiveFloorFromState();
+      renderAll();
+      scheduleAutoSave(true);
+    }
 
     let historyPast = [];
     let historyFuture = [];
@@ -668,12 +927,19 @@
     }
 
     function buildPersistPayload() {
+      syncActiveFloorFromState();
       return {
-        version: '4.3-sentinel',
+        version: '4.6-sentinel',
         savedAt: new Date().toISOString(),
         theme: state.theme,
         visibility: state.visibility,
         bgImage: state.bgImage,
+        cableColors: state.cableColors || {},
+        cableWidthScale: state.cableWidthScale || 1.0,
+        defaultCameraScale: state.defaultCameraScale || 1.0,
+        gridStep: state.gridStep || 5,
+        activeFloorId: state.activeFloorId,
+        floors: state.floors,
         structures: state.structures,
         devices: state.devices,
         cables: state.cables
@@ -790,11 +1056,11 @@
           { id: 'st-slide-1', type: 'sliding_door', x: 960, y: 340, length: 90, angle: 90, slideDir: 'right', arrowDir: 'both', label: 'ประตูเลื่อนโหลดสินค้า' },
           { id: 'st-win-1', type: 'window', x: 810, y: 100, length: 100, angle: 0, label: 'กระจกหน้า' },
           { id: 'st-stairs-1', type: 'stairs', x: 700, y: 105, width: 50, height: 90, angle: 0, steps: 8, label: 'บันไดขึ้นชั้น 2' },
-          { id: 'st-p1', type: 'pillar', x: 300, y: 290, size: 12, label: 'C1' },
-          { id: 'st-p2', type: 'pillar', x: 460, y: 290, size: 12, label: 'C2' },
-          { id: 'st-p3', type: 'pillar', x: 620, y: 290, size: 12, label: 'C3' },
-          { id: 'st-p4', type: 'pillar', x: 460, y: 400, size: 12, label: 'C4' },
-          { id: 'st-p5', type: 'pillar', x: 620, y: 400, size: 12, label: 'C5' },
+          { id: 'st-p1', type: 'pillar', x: 300, y: 290, width: 24, height: 24, size: 24, shape: 'rect', label: 'C1' },
+          { id: 'st-p2', type: 'pillar', x: 460, y: 290, width: 24, height: 24, size: 24, shape: 'rect', label: 'C2' },
+          { id: 'st-p3', type: 'pillar', x: 620, y: 290, width: 24, height: 24, size: 24, shape: 'rect', label: 'C3' },
+          { id: 'st-p4', type: 'pillar', x: 460, y: 400, width: 24, height: 24, size: 24, shape: 'rect', label: 'C4' },
+          { id: 'st-p5', type: 'pillar', x: 620, y: 400, width: 24, height: 24, size: 24, shape: 'rect', label: 'C5' },
           { id: 'st-txt-1', type: 'text', x: 440, y: 215, text: 'STORAGE ZONE A', fontSize: 15 },
           { id: 'st-txt-2', type: 'text', x: 440, y: 460, text: 'STORAGE ZONE B', fontSize: 15 }
         ],
@@ -822,32 +1088,131 @@
       };
     }
 
-    function sanitizeLoadedPayload(parsed) {
-      const structures = Array.isArray(parsed.structures) ? parsed.structures.filter(s => s && s.id && s.type) : [];
-      const devices = Array.isArray(parsed.devices) ? parsed.devices
+    function sanitizeFloorData(raw) {
+      const structures = Array.isArray(raw?.structures) ? raw.structures
+        .filter(s => {
+          if (!s || !s.id || !s.type) return false;
+          if (s.type === 'polygon') {
+            return Array.isArray(s.points) && s.points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)).length >= 3;
+          }
+          if (s.type === 'wall' || s.type === 'dimension') {
+            return Number.isFinite(s.x1) && Number.isFinite(s.y1) && Number.isFinite(s.x2) && Number.isFinite(s.y2);
+          }
+          return Number.isFinite(s.x) && Number.isFinite(s.y);
+        })
+        .map(s => {
+          if (s.type === 'polygon') {
+            return { ...s, points: s.points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)) };
+          }
+          if (s.type === 'pillar') {
+            const base = Number.isFinite(s.size) ? Math.max(4, s.size) : 24;
+            const w = Number.isFinite(s.width) ? Math.max(4, s.width) : base;
+            const h = Number.isFinite(s.height) ? Math.max(4, s.height) : base;
+            return { ...s, width: w, height: h, size: Math.round((w + h) / 2), shape: s.shape === 'circle' ? 'circle' : 'rect' };
+          }
+          return s;
+        }) : [];
+
+      const devices = Array.isArray(raw?.devices) ? raw.devices
         .filter(d => d && d.id && DEVICE_META[d.type] && Number.isFinite(d.x) && Number.isFinite(d.y))
         .map(d => ({
           ...d,
           name: String(d.name || 'Device'),
+          angle: Number.isFinite(d.angle) ? d.angle : 0,
+          fov: Number.isFinite(d.fov) ? d.fov : (d.type === 'camera' ? 75 : 0),
+          scale: Number.isFinite(d.scale) && d.scale > 0 ? Math.min(3, Math.max(0.4, d.scale)) : null,
+          labelOffset: (d.labelOffset && Number.isFinite(d.labelOffset.dx) && Number.isFinite(d.labelOffset.dy))
+            ? { dx: d.labelOffset.dx, dy: d.labelOffset.dy } : null,
           status: ['online', 'maintenance', 'offline'].includes(d.status) ? d.status : 'online',
           images: Array.isArray(d.images) ? d.images.slice(0, 2) : []
         })) : [];
+
       const validDevIds = new Set(devices.map(d => d.id));
-      const cables = Array.isArray(parsed.cables) ? parsed.cables
+      const cables = Array.isArray(raw?.cables) ? raw.cables
         .filter(c => c && c.id && validDevIds.has(c.fromId) && validDevIds.has(c.toId))
         .map(c => ({
           ...c,
           type: CABLE_STYLES[c.type] ? c.type : 'cat6',
-          waypoints: Array.isArray(c.waypoints) ? c.waypoints.filter(w => Number.isFinite(w.x) && Number.isFinite(w.y)) : []
+          color: typeof c.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c.color) ? c.color : '',
+          width: Number.isFinite(c.width) && c.width > 0 ? Math.min(8, Math.max(0.3, c.width)) : null,
+          isMain: Boolean(c.isMain),
+          fromPort: typeof c.fromPort === 'string' ? c.fromPort : '',
+          toPort: typeof c.toPort === 'string' ? c.toPort : '',
+          waypoints: Array.isArray(c.waypoints) ? c.waypoints.filter(w => w && Number.isFinite(w.x) && Number.isFinite(w.y)) : []
         })) : [];
-      return { structures, devices, cables };
+
+      const bgImage = raw?.bgImage ? { ...createEmptyBgImage(), ...raw.bgImage } : createEmptyBgImage();
+      return { structures, devices, cables, bgImage };
+    }
+
+    function sanitizeLoadedPayload(parsed) {
+      const cableColors = {};
+      if (parsed.cableColors && typeof parsed.cableColors === 'object') {
+        Object.keys(CABLE_STYLES).forEach(k => {
+          const val = parsed.cableColors[k];
+          if (typeof val === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(val)) cableColors[k] = val;
+        });
+      }
+
+      let floors = [];
+      if (Array.isArray(parsed.floors) && parsed.floors.length > 0) {
+        floors = parsed.floors.map((f, idx) => {
+          const cleanFl = sanitizeFloorData(f);
+          return {
+            id: String(f?.id || `floor-${idx + 1}`),
+            name: String(f?.name || `ชั้น ${idx + 1}`),
+            ...cleanFl
+          };
+        });
+        // Ensure at least ชั้น 1, ชั้น 2, ชั้น 3 exist
+        while (floors.length < 3) {
+          const n = floors.length + 1;
+          floors.push(createEmptyFloor(`floor-${n}`, `ชั้น ${n}`));
+        }
+      } else {
+        const cleanFl1 = sanitizeFloorData(parsed);
+        floors = createDefaultFloors(cleanFl1);
+      }
+
+      const activeFloorId = floors.some(f => f.id === parsed.activeFloorId) ? parsed.activeFloorId : floors[0].id;
+      const activeFl = floors.find(f => f.id === activeFloorId) || floors[0];
+      return {
+        floors,
+        activeFloorId,
+        structures: activeFl.structures,
+        devices: activeFl.devices,
+        cables: activeFl.cables,
+        cableColors
+      };
     }
 
     // =========================================================================
     // 4. HISTORY (UNDO/REDO), DUPLICATE & GEOMETRY UTILITIES
     // =========================================================================
     function cloneData() {
-      return JSON.parse(JSON.stringify({ structures: state.structures, devices: state.devices, cables: state.cables }));
+      syncActiveFloorFromState();
+      // Fast structural clone that shares immutable base64 image strings by reference
+      // (prevents 35x RAM duplication of tracing images & device photos in Undo/Redo history)
+      const clonedFloors = state.floors.map(fl => ({
+        id: fl.id,
+        name: fl.name,
+        bgImage: fl.bgImage ? { ...fl.bgImage } : createEmptyBgImage(),
+        structures: (fl.structures || []).map(s =>
+          s.type === 'polygon' && Array.isArray(s.points)
+            ? { ...s, points: s.points.map(p => ({ x: p.x, y: p.y })) }
+            : { ...s }
+        ),
+        devices: (fl.devices || []).map(d => ({
+          ...d,
+          labelOffset: d.labelOffset ? { dx: d.labelOffset.dx, dy: d.labelOffset.dy } : null,
+          images: Array.isArray(d.images) ? [...d.images] : []
+        })),
+        cables: (fl.cables || []).map(c => ({
+          ...c,
+          waypoints: Array.isArray(c.waypoints) ? c.waypoints.map(w => ({ x: w.x, y: w.y })) : []
+        }))
+      }));
+      return { activeFloorId: state.activeFloorId, floors: clonedFloors };
     }
 
     function pushHistory() {
@@ -858,15 +1223,23 @@
       scheduleAutoSave(false);
     }
 
+    function refreshSidebarLists() {
+      if (state.mode === 'devices') renderDeviceListOnly();
+      if (state.mode === 'overview') {
+        const s = document.getElementById('overview-search');
+        renderOverviewDeviceListOnly(s ? s.value : '');
+      }
+    }
+
     function undo() {
       if (!historyPast.length) return;
       historyFuture.push(cloneData());
       const prev = historyPast.pop();
-      state.structures = prev.structures;
-      state.devices = prev.devices;
-      state.cables = prev.cables;
+      state.floors = prev.floors;
+      applyActiveFloorToState(prev.activeFloorId);
       clearSelection();
       updateUndoRedoButtons();
+      renderLeftPanel();
       renderAll();
       scheduleAutoSave(true);
     }
@@ -875,11 +1248,11 @@
       if (!historyFuture.length) return;
       historyPast.push(cloneData());
       const next = historyFuture.pop();
-      state.structures = next.structures;
-      state.devices = next.devices;
-      state.cables = next.cables;
+      state.floors = next.floors;
+      applyActiveFloorToState(next.activeFloorId);
       clearSelection();
       updateUndoRedoButtons();
+      renderLeftPanel();
       renderAll();
       scheduleAutoSave(true);
     }
@@ -897,7 +1270,7 @@
         if (!s) return;
         pushHistory();
         const copy = JSON.parse(JSON.stringify(s));
-        copy.id = 'st-' + Date.now();
+        copy.id = genId('st');
         if (copy.type === 'wall' || copy.type === 'dimension') {
           copy.x1 += offset; copy.y1 += offset; copy.x2 += offset; copy.y2 += offset;
         } else if (copy.type === 'polygon') {
@@ -908,18 +1281,20 @@
         state.structures.push(copy);
         selectItem(copy.id, 'structure');
         renderAll();
+        scheduleAutoSave(true);
       } else if (state.selectedType === 'device' && state.mode === 'devices') {
         const d = state.devices.find(item => item.id === state.selectedId);
         if (!d) return;
         pushHistory();
         const copy = JSON.parse(JSON.stringify(d));
-        copy.id = 'dev-' + Date.now();
+        copy.id = genId('dev');
         copy.name = d.name + ' (สำเนา)';
         copy.x += offset;
         copy.y += offset;
         state.devices.push(copy);
         selectItem(copy.id, 'device');
         renderAll();
+        scheduleAutoSave(true);
       }
     }
 
@@ -929,19 +1304,26 @@
         pushHistory();
         state.devices = state.devices.filter(x => x.id !== state.selectedId);
         state.cables = state.cables.filter(c => c.fromId !== state.selectedId && c.toId !== state.selectedId);
-        clearSelection(); renderAll(); scheduleAutoSave(true);
+        syncActiveFloorFromState();
+        clearSelection(); refreshSidebarLists(); renderAll(); scheduleAutoSave(true);
       } else if (state.mode === 'devices' && state.selectedType === 'cable') {
         pushHistory();
         state.cables = state.cables.filter(x => x.id !== state.selectedId);
+        syncActiveFloorFromState();
         clearSelection(); renderAll(); scheduleAutoSave(true);
       } else if (state.mode === 'structure' && state.selectedType === 'structure') {
         pushHistory();
         state.structures = state.structures.filter(x => x.id !== state.selectedId);
+        syncActiveFloorFromState();
         clearSelection(); renderAll(); scheduleAutoSave(true);
       }
     }
 
-    const snapVal = (v) => state.snapGrid ? Math.round(v / 10) * 10 : Math.round(v);
+    const snapVal = (v) => {
+      if (!state.snapGrid) return +(v.toFixed(1));
+      const step = state.gridStep || 5;
+      return +(Math.round(v / step) * step).toFixed(2);
+    };
 
     function applyOrtho(x1, y1, x2, y2) {
       if (!state.orthoMode && !interaction.shiftPressed) return { x: x2, y: y2 };
@@ -983,15 +1365,71 @@
       return (Math.abs(area) / 2 / (PX_PER_METER * PX_PER_METER)).toFixed(1);
     }
 
-    function getCablePoints(cable) {
+    // Distribute cable endpoints evenly along Switch/NVR box edges (supports rotated Switch/NVR)
+    function computePortAnchorMap() {
+      const map = new Map();
+      const devById = new Map(state.devices.map(d => [d.id, d]));
+
+      for (const dev of state.devices) {
+        if (dev.type !== 'switch' && dev.type !== 'nvr') continue;
+        const hw = 10;
+        const hh = dev.type === 'nvr' ? 7.5 : 6.5;
+        const ang = dev.angle || 0;
+        const sides = { top: [], bottom: [], left: [], right: [] };
+
+        for (const c of state.cables) {
+          const isFrom = c.fromId === dev.id;
+          const isTo = c.toId === dev.id;
+          if (!isFrom && !isTo) continue;
+          const otherId = isFrom ? c.toId : c.fromId;
+          const other = devById.get(otherId);
+          if (!other) continue;
+          const wps = c.waypoints || [];
+          const refPt = wps.length > 0 ? (isFrom ? wps[0] : wps[wps.length - 1]) : { x: other.x, y: other.y };
+          const loc = worldToRotatedLocal(dev.x, dev.y, refPt.x, refPt.y, ang);
+          let side = 'bottom';
+          if (Math.abs(loc.x) >= Math.abs(loc.y)) side = loc.x >= 0 ? 'right' : 'left';
+          else side = loc.y >= 0 ? 'bottom' : 'top';
+          sides[side].push({ cableId: c.id, end: isFrom ? 'from' : 'to', loc });
+        }
+
+        ['top', 'bottom', 'left', 'right'].forEach(side => {
+          const list = sides[side];
+          const n = list.length;
+          if (!n) return;
+          const isHorizEdge = side === 'top' || side === 'bottom';
+          list.sort((a, b) => {
+            const diff = isHorizEdge ? (a.loc.x - b.loc.x) : (a.loc.y - b.loc.y);
+            return diff !== 0 ? diff : a.cableId.localeCompare(b.cableId);
+          });
+          const maxSpan = isHorizEdge ? (hw - 1.4) : (hh - 1.1);
+          const step = n > 1 ? Math.min(isHorizEdge ? 3.5 : 3.0, (maxSpan * 2) / (n - 1)) : 0;
+
+          list.forEach((item, idx) => {
+            const offset = (idx - (n - 1) / 2) * step;
+            const lx = isHorizEdge ? offset : (side === 'left' ? -hw : hw);
+            const ly = isHorizEdge ? (side === 'top' ? -hh : hh) : offset;
+            const wp = rotateLocalToWorld(dev.x, dev.y, lx, ly, ang);
+            map.set(`${item.cableId}:${item.end}`, { x: +wp.x.toFixed(2), y: +wp.y.toFixed(2) });
+          });
+        });
+      }
+      return map;
+    }
+
+    function getCablePoints(cable, anchorMap = null) {
       const d1 = state.devices.find(d => d.id === cable.fromId);
       const d2 = state.devices.find(d => d.id === cable.toId);
       if (!d1 || !d2) return [];
-      return [{ x: d1.x, y: d1.y }, ...(cable.waypoints || []), { x: d2.x, y: d2.y }];
+
+      const anchors = anchorMap || computePortAnchorMap();
+      const p1 = anchors.get(`${cable.id}:from`) || { x: d1.x, y: d1.y };
+      const p2 = anchors.get(`${cable.id}:to`) || { x: d2.x, y: d2.y };
+      return [p1, ...(cable.waypoints || []), p2];
     }
 
-    function calcCableLengthMeters(cable) {
-      const pts = getCablePoints(cable);
+    function calcCableLengthMeters(cable, anchorMap = null) {
+      const pts = getCablePoints(cable, anchorMap);
       let px = 0;
       for (let i = 0; i < pts.length - 1; i++) {
         px += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
@@ -1136,6 +1574,8 @@
         icon.className = 'fa-solid fa-sun';
         text.textContent = 'กลางวัน';
       }
+      if (state.mode === 'devices') renderLeftPanel();
+      if (state.selectedType === 'cable') renderInspector();
       renderAll();
     }
 
@@ -1158,13 +1598,24 @@
     function setTool(toolName) {
       state.tool = toolName;
       cancelActiveDrawing();
+      // Auto-unhide layer if user picks a tool whose layer is currently hidden
+      if (toolName === 'dimension' && !state.visibility.dimensions) {
+        state.visibility.dimensions = true;
+        renderStructure();
+        scheduleAutoSave(false);
+      } else if (toolName === 'zone' && state.zoneStyle === 'restricted' && !state.visibility.restricted) {
+        state.visibility.restricted = true;
+        renderStructure();
+        scheduleAutoSave(false);
+      } else if (toolName === 'add_cable' && !state.visibility.cables) {
+        state.visibility.cables = true;
+        renderCables();
+        renderCableLegend();
+        scheduleAutoSave(false);
+      }
       const wrapper = document.getElementById('canvas-wrapper');
       if (toolName === 'select') wrapper.classList.remove('mode-draw');
       else wrapper.classList.add('mode-draw');
-      // On compact screens (iPad portrait / mobile), auto-collapse left drawer when picking a draw tool
-      if (toolName !== 'select' && window.innerWidth < 1024 && state.sidebarOpen) {
-        // Keep open only if user needs sub-options right away; otherwise user can close via tap
-      }
       updateBanner();
       renderLeftPanel();
       renderHandles();
@@ -1290,47 +1741,6 @@
         const stCol = d.status === 'online' ? 'var(--col-ok)' : d.status === 'maintenance' ? 'var(--col-warn)' : 'var(--col-err)';
         const stLabel = d.status === 'online' ? 'ปกติ (Online)' : d.status === 'maintenance' ? 'ซ่อมบำรุง' : 'ออฟไลน์ (Offline)';
         return `
-          <button data-dev-id="${d.id}" class="dev-mode-item-btn w-full text-left px-2 py-1.5 rounded-md border transition flex items-center justify-between gap-2 ${isSelected ? 'cad-tool-active' : 'cad-tool-idle'}">
-            <div class="flex items-center gap-2 min-w-0">
-              <i class="fa-solid ${meta.icon} text-xs shrink-0" style="color:${meta.color}"></i>
-              <div class="truncate">
-                <div class="text-xs font-medium truncate text-main">${escapeHtml(d.name)}</div>
-                <div class="text-[10px] text-dim font-mono-num truncate">${escapeHtml(d.ip || 'ไม่มี IP')}${d.sn ? ` • ${escapeHtml(d.sn)}` : ''}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span title="${stLabel}" class="w-2 h-2 rounded-full shrink-0" style="background:${stCol}"></span>
-              <i class="fa-solid fa-chevron-right text-[10px] text-dim"></i>
-            </div>
-          </button>
-        `;
-      }).join('');
-      listEl.querySelectorAll('.dev-mode-item-btn').forEach(btn => {
-        btn.onclick = () => {
-          const dev = state.devices.find(x => x.id === btn.dataset.devId);
-          if (dev) { setTool('select'); focusOnPoint(dev.x, dev.y); selectItem(dev.id, 'device'); }
-        };
-      });
-    }
-
-    function renderOverviewDeviceListOnly(q = '') {
-      const listEl = document.getElementById('overview-device-list');
-      if (!listEl) return;
-      const filtered = state.devices.filter(d =>
-        d.name.toLowerCase().includes(q.toLowerCase()) ||
-        (d.ip && d.ip.includes(q)) ||
-        (d.sn && d.sn.toLowerCase().includes(q.toLowerCase()))
-      );
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="text-center text-dim py-4 text-[11px]">ไม่พบอุปกรณ์</div>`;
-        return;
-      }
-      listEl.innerHTML = filtered.map(d => {
-        const meta = DEVICE_META[d.type];
-        const isSelected = state.selectedId === d.id;
-        const stCol = d.status === 'online' ? 'var(--col-ok)' : d.status === 'maintenance' ? 'var(--col-warn)' : 'var(--col-err)';
-        const stLabel = d.status === 'online' ? 'ปกติ (Online)' : d.status === 'maintenance' ? 'ซ่อมบำรุง' : 'ออฟไลน์ (Offline)';
-        return `
           <button data-dev-id="${d.id}" class="quick-dev-btn w-full text-left px-2 py-1.5 rounded-md border transition flex items-center justify-between gap-2 ${isSelected ? 'cad-tool-active' : 'cad-tool-idle'}">
             <div class="flex items-center gap-2 min-w-0">
               <i class="fa-solid ${meta.icon} text-xs shrink-0" style="color:${meta.color}"></i>
@@ -1363,7 +1773,7 @@
             <div class="space-y-1">
               ${renderVisibilityToggle('cables', 'เส้นสาย LAN / Fiber', 'fa-diagram-project')}
               ${renderVisibilityToggle('fov', 'มุมมองกล้อง (FOV)', 'fa-eye')}
-              ${renderVisibilityToggle('labels', 'ป้ายชื่อและระยะสาย', 'fa-tag')}
+              ${renderVisibilityToggle('labels', 'ป้ายชื่ออุปกรณ์', 'fa-tag')}
               ${renderVisibilityToggle('dimensions', 'เส้นบอกระยะ (m.)', 'fa-ruler-horizontal')}
               ${renderVisibilityToggle('restricted', 'เขตห้ามเข้า (กากบาท)', 'fa-ban')}
               ${renderVisibilityToggle('bgImage', 'ภาพพื้นหลังลอกลาย', 'fa-image')}
@@ -1400,6 +1810,13 @@
             ${renderToolBtn('add_camera', 'fa-video', 'เพิ่มกล้อง CCTV')}
             ${renderToolBtn('add_nvr', 'fa-server', 'เพิ่มเครื่องบันทึก NVR')}
             ${renderToolBtn('add_switch', 'fa-network-wired', 'เพิ่ม Switch Hub / PoE')}
+            <div class="cad-card border rounded-md px-2 py-1.5 space-y-1 mt-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-dim">ขนาดกล้องเริ่มต้น:</span>
+                <span id="sidebar-cam-scale-val" class="font-mono-num" style="color: var(--accent-text);">${(state.defaultCameraScale || 1).toFixed(2)}x</span>
+              </div>
+              <input id="sidebar-cam-scale" type="range" min="0.5" max="2.5" step="0.05" value="${state.defaultCameraScale || 1}" class="w-full cad-slider" />
+            </div>
           </div>
 
           <div class="space-y-1.5 pt-2.5 border-t border-cad">
@@ -1411,6 +1828,52 @@
                 ${Object.entries(CABLE_STYLES).map(([k, v]) => `<option value="${k}" ${state.cableType === k ? 'selected' : ''}>${v.label}</option>`).join('')}
               </select>
             </div>
+            <label class="flex items-center gap-2 text-[11px] text-sub cursor-pointer pt-0.5 select-none">
+              <input type="checkbox" id="chk-cable-is-main" ${state.cableIsMain ? 'checked' : ''} class="accent-amber-600" />
+              <span>สายหลัก Main (สีสลับขาว)</span>
+            </label>
+            <details class="pt-1">
+              <summary class="text-[11px] text-dim hover:text-main cursor-pointer flex items-center justify-between list-none py-0.5">
+                <span><i class="fa-solid fa-palette mr-1.5"></i>ปรับสีและขนาดสายทั้งหมด</span>
+                <i class="fa-solid fa-chevron-down text-[9px]"></i>
+              </summary>
+              <div class="cad-card border rounded-md p-2 mt-1 space-y-2">
+                <div class="space-y-1 pb-1.5 border-b border-cad">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-sub">ความหนาสายทั้งหมด</span>
+                    <span id="sidebar-cab-w-val" class="font-mono-num" style="color: var(--accent-text);">${(state.cableWidthScale || 1).toFixed(2)}x</span>
+                  </div>
+                  <input id="sidebar-cab-width" type="range" min="0.25" max="2.5" step="0.05" value="${state.cableWidthScale || 1}" class="w-full cad-slider" />
+                </div>
+                <div class="space-y-1.5 pb-1.5 border-b border-cad">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-sub font-medium">สีสายทั้งหมดพร้อมกัน</span>
+                    <input type="color" id="sidebar-cab-all-color" value="${getCableTypeColor('cat6')}" class="w-6 h-5 rounded border border-cad bg-transparent cursor-pointer p-0" title="เปลี่ยนสีสายทุกประเภทพร้อมกัน" />
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${CABLE_COLOR_PRESETS.slice(0, 10).map(col => `
+                      <button type="button" data-all-cab-col="${col}" class="sidebar-all-cab-swatch w-3.5 h-3.5 rounded-sm border border-black/25" style="background:${col}" title="ใช้สี ${col} กับทุกสาย"></button>
+                    `).join('')}
+                  </div>
+                </div>
+                ${Object.entries(CABLE_STYLES).map(([k, v]) => `
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-sub truncate">${v.shortLabel}</span>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="color" data-cable-color-type="${k}" value="${getCableTypeColor(k)}" class="cable-type-color-input w-6 h-5 rounded border border-cad bg-transparent cursor-pointer p-0" />
+                    </label>
+                  </div>
+                `).join('')}
+                <div class="grid grid-cols-2 gap-1 pt-0.5">
+                  <button id="btn-clear-cab-overrides" type="button" class="cad-btn py-1 rounded text-[10px]" title="ให้สายที่เคยปรับเฉพาะเส้นกลับมาใช้ค่ารวม">
+                    <i class="fa-solid fa-layer-group mr-1"></i>ใช้ค่ารวมทุกเส้น
+                  </button>
+                  <button id="btn-reset-cable-colors" type="button" class="cad-btn py-1 rounded text-[10px]">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>รีเซ็ตตามธีม
+                  </button>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div class="space-y-2 pt-2.5 border-t border-cad">
@@ -1435,6 +1898,90 @@
         bindToolButtons();
         const selCable = document.getElementById('select-cable-type');
         if (selCable) selCable.onchange = (e) => { state.cableType = e.target.value; };
+        const chkMain = document.getElementById('chk-cable-is-main');
+        if (chkMain) chkMain.onchange = (e) => { state.cableIsMain = e.target.checked; };
+
+        const applyAllCableColor = (col, immediateSave = false) => {
+          if (!state.cableColors) state.cableColors = {};
+          Object.keys(CABLE_STYLES).forEach(k => { state.cableColors[k] = col; });
+          container.querySelectorAll('.cable-type-color-input').forEach(el => { el.value = col; });
+          const allInp = document.getElementById('sidebar-cab-all-color');
+          if (allInp) allInp.value = col;
+          renderCables();
+          renderCableLegend();
+          if (state.selectedType === 'cable') renderInspector();
+          scheduleAutoSave(immediateSave);
+        };
+        const allCabColInp = document.getElementById('sidebar-cab-all-color');
+        if (allCabColInp) {
+          allCabColInp.oninput = (e) => applyAllCableColor(e.target.value, false);
+          allCabColInp.onchange = () => scheduleAutoSave(true);
+        }
+        container.querySelectorAll('.sidebar-all-cab-swatch').forEach(btn => {
+          btn.onclick = () => applyAllCableColor(btn.dataset.allCabCol, true);
+        });
+        const btnClearCabOv = document.getElementById('btn-clear-cab-overrides');
+        if (btnClearCabOv) {
+          btnClearCabOv.onclick = () => {
+            if (!state.cables.length) return;
+            pushHistory();
+            state.cables.forEach(c => { c.color = ''; c.width = null; });
+            renderCables();
+            if (state.selectedType === 'cable') renderInspector();
+            scheduleAutoSave(true);
+          };
+        }
+
+        const sideCamScale = document.getElementById('sidebar-cam-scale');
+        if (sideCamScale) {
+          sideCamScale.oninput = (e) => {
+            state.defaultCameraScale = parseFloat(e.target.value) || 1.0;
+            const lbl = document.getElementById('sidebar-cam-scale-val');
+            if (lbl) lbl.textContent = `${state.defaultCameraScale.toFixed(2)}x`;
+            renderDevices();
+            if (state.selectedType === 'device') renderInspector();
+            scheduleAutoSave(false);
+          };
+          sideCamScale.onchange = () => scheduleAutoSave(true);
+        }
+
+        const sideCabW = document.getElementById('sidebar-cab-width');
+        if (sideCabW) {
+          sideCabW.oninput = (e) => {
+            state.cableWidthScale = parseFloat(e.target.value) || 1.0;
+            const lbl = document.getElementById('sidebar-cab-w-val');
+            if (lbl) lbl.textContent = `${state.cableWidthScale.toFixed(2)}x`;
+            renderCables();
+            if (state.selectedType === 'cable') renderInspector();
+            scheduleAutoSave(false);
+          };
+          sideCabW.onchange = () => scheduleAutoSave(true);
+        }
+
+        container.querySelectorAll('.cable-type-color-input').forEach(inp => {
+          inp.oninput = (e) => {
+            const k = inp.dataset.cableColorType;
+            if (!state.cableColors) state.cableColors = {};
+            state.cableColors[k] = e.target.value;
+            renderCables();
+            renderCableLegend();
+            if (state.selectedType === 'cable') renderInspector();
+            scheduleAutoSave(false);
+          };
+          inp.onchange = () => scheduleAutoSave(true);
+        });
+        const btnResetCabCol = document.getElementById('btn-reset-cable-colors');
+        if (btnResetCabCol) {
+          btnResetCabCol.onclick = () => {
+            state.cableColors = {};
+            state.cableWidthScale = 1.0;
+            renderLeftPanel();
+            renderCables();
+            renderCableLegend();
+            if (state.selectedType === 'cable') renderInspector();
+            scheduleAutoSave(true);
+          };
+        }
 
         container.querySelectorAll('.dev-cat-btn').forEach(btn => {
           btn.onclick = () => { state.deviceCategoryFilter = btn.dataset.cat; renderLeftPanel(); };
@@ -1564,6 +2111,45 @@
             </div>
           </details>
 
+          <!-- Floor Management Section (Copy Structure / Clear Floor) -->
+          <details class="pt-2 border-t border-cad group">
+            <summary class="text-[11px] font-semibold uppercase tracking-wider text-dim cursor-pointer flex items-center justify-between list-none py-1">
+              <span><i class="fa-solid fa-layer-group mr-1.5"></i>จัดการชั้น (${escapeHtml(getActiveFloor().name)})</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
+            </summary>
+            <div class="pt-2 space-y-2 text-[11px]">
+              <div class="space-y-1">
+                <label class="text-dim block">ชื่อชั้นปัจจุบัน:</label>
+                <input id="input-floor-name" type="text" value="${escapeHtml(getActiveFloor().name)}" class="cad-input w-full rounded px-2 py-1 text-xs" />
+              </div>
+              ${state.floors.length > 1 ? `
+                <div class="space-y-1">
+                  <label class="text-dim block">คัดลอกโครงสร้างจากชั้นอื่นมาชั้นนี้:</label>
+                  <div class="flex gap-1">
+                    <select id="select-copy-floor-src" class="cad-input flex-1 rounded px-2 py-1 text-xs">
+                      ${state.floors.filter(f => f.id !== state.activeFloorId).map(f => `<option value="${f.id}">${escapeHtml(f.name)} (${f.structures.length} ชิ้น)</option>`).join('')}
+                    </select>
+                    <button id="btn-copy-floor-struct" class="cad-btn px-2.5 py-1 rounded text-xs shrink-0" title="คัดลอกเฉพาะโครงสร้างมาวางเพิ่มในชั้นนี้">
+                      <i class="fa-regular fa-copy"></i>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+              <div class="flex gap-1.5">
+                <button id="btn-clear-cur-floor" class="cad-btn flex-1 py-1 rounded text-[11px] flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-broom"></i>
+                  <span>ล้างข้อมูลชั้นนี้</span>
+                </button>
+                ${state.floors.length > 1 ? `
+                  <button id="btn-delete-cur-floor" class="cad-btn-danger px-2.5 py-1 rounded text-[11px] flex items-center justify-center gap-1 shrink-0" title="ลบชั้นนี้ออกจากผัง">
+                    <i class="fa-solid fa-trash"></i>
+                    <span>ลบชั้น</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </details>
+
           <div class="space-y-1.5 pt-2 border-t border-cad">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">จัดการผัง & กู้คืน</div>
             <button id="btn-new-blank" class="cad-btn w-full py-1.5 px-2.5 rounded-md text-xs flex items-center justify-center gap-1.5">
@@ -1645,18 +2231,63 @@
         const btnBgRemove = document.getElementById('btn-bg-remove');
         if (btnBgRemove) btnBgRemove.onclick = () => { state.bgImage.dataUrl = null; renderLeftPanel(); renderBgImage(); scheduleAutoSave(true); };
 
+        const floorNameInput = document.getElementById('input-floor-name');
+        if (floorNameInput) {
+          floorNameInput.onfocus = () => { if (!floorNameInput.dataset.histSaved) { pushHistory(); floorNameInput.dataset.histSaved = '1'; } };
+          floorNameInput.onblur = () => { delete floorNameInput.dataset.histSaved; scheduleAutoSave(true); };
+          floorNameInput.oninput = (e) => {
+            const fl = getActiveFloor();
+            fl.name = e.target.value.trim() || fl.name;
+            renderFloorSwitcher();
+            updateStats();
+            scheduleAutoSave(false);
+          };
+        }
+        const btnCopyFloorStruct = document.getElementById('btn-copy-floor-struct');
+        if (btnCopyFloorStruct) {
+          btnCopyFloorStruct.onclick = () => {
+            const sel = document.getElementById('select-copy-floor-src');
+            if (sel && sel.value) copyStructureFromFloor(sel.value);
+          };
+        }
+        const btnClearCurFloor = document.getElementById('btn-clear-cur-floor');
+        if (btnClearCurFloor) {
+          btnClearCurFloor.onclick = () => {
+            const fl = getActiveFloor();
+            showModal({
+              title: `ล้างข้อมูลเฉพาะ ${fl.name}`,
+              desc: `ต้องการลบโครงสร้าง อุปกรณ์ และสายทั้งหมดใน ${fl.name} หรือไม่? (ชั้นอื่นจะยังคงอยู่ครบถ้วน)`,
+              confirmText: 'ล้างชั้นนี้',
+              onConfirm: () => {
+                pushHistory();
+                state.structures = [];
+                state.devices = [];
+                state.cables = [];
+                state.bgImage = createEmptyBgImage();
+                syncActiveFloorFromState();
+                clearSelection();
+                renderLeftPanel();
+                renderAll();
+                scheduleAutoSave(true);
+              }
+            });
+          };
+        }
+        const btnDeleteCurFloor = document.getElementById('btn-delete-cur-floor');
+        if (btnDeleteCurFloor) {
+          btnDeleteCurFloor.onclick = () => deleteFloor(state.activeFloorId);
+        }
+
         document.getElementById('btn-new-blank').onclick = () => {
           showModal({
-            title: 'เริ่มผังเปล่า (ล้างข้อมูลทั้งหมด)',
-            desc: 'ระบบจะสำรองข้อมูลชุดปัจจุบันไว้ให้ก่อนล้างหน้ากระดาน ยืนยันการเริ่มผังเปล่าหรือไม่?',
+            title: 'เริ่มผังเปล่า (ล้างข้อมูลทั้งหมดทุกชั้น)',
+            desc: 'ระบบจะสำรองข้อมูลชุดปัจจุบันไว้ให้ก่อนล้างทุกชั้น (ชั้น 1–3) ยืนยันการเริ่มผังเปล่าหรือไม่?',
             confirmText: 'ล้างและเริ่มใหม่',
             onConfirm: async () => {
               await flushSaveToDB(true);
               pushHistory();
-              state.structures = [];
-              state.devices = [];
-              state.cables = [];
-              state.bgImage.dataUrl = null;
+              state.floors = createDefaultFloors();
+              applyActiveFloorToState('floor-1');
               clearSelection();
               renderLeftPanel();
               renderAll();
@@ -1668,16 +2299,14 @@
         document.getElementById('btn-load-sample').onclick = () => {
           showModal({
             title: 'โหลดผังตัวอย่างคลังสินค้า',
-            desc: 'ระบบจะสำรองข้อมูลเดิมไว้ให้ก่อนโหลดผังตัวอย่างคลังสินค้าและสำนักงาน ยืนยันหรือไม่?',
+            desc: 'ระบบจะสำรองข้อมูลเดิมไว้ให้ก่อนโหลดผังตัวอย่างคลังสินค้าลงในชั้น 1 (พร้อมชั้น 2 และชั้น 3 ว่าง) ยืนยันหรือไม่?',
             confirmText: 'โหลดผังตัวอย่าง',
             onConfirm: async () => {
               await flushSaveToDB(true);
               pushHistory();
               const sample = getSampleWarehouseData();
-              state.structures = sample.structures;
-              state.devices = sample.devices;
-              state.cables = sample.cables;
-              state.bgImage.dataUrl = null;
+              state.floors = createDefaultFloors(sample);
+              applyActiveFloorToState('floor-1');
               clearSelection();
               resetView();
               renderLeftPanel();
@@ -1689,7 +2318,7 @@
 
         document.getElementById('btn-restore-backup-side').onclick = async () => {
           const backup = await loadFromDB('backup');
-          if (!backup || !Array.isArray(backup.structures)) {
+          if (!backup || (!Array.isArray(backup.structures) && !Array.isArray(backup.floors))) {
             showModal({ title: 'ไม่พบจุดสำรองข้อมูล', desc: 'ยังไม่มีจุดสำรองข้อมูลอัตโนมัติที่บันทึกไว้ในเครื่องนี้', showCancel: false });
             return;
           }
@@ -1701,10 +2330,9 @@
             onConfirm: () => {
               pushHistory();
               const clean = sanitizeLoadedPayload(backup);
-              state.structures = clean.structures;
-              state.devices = clean.devices;
-              state.cables = clean.cables;
-              if (backup.bgImage) state.bgImage = { ...state.bgImage, ...backup.bgImage };
+              state.floors = clean.floors;
+              state.cableColors = clean.cableColors || {};
+              applyActiveFloorToState(clean.activeFloorId);
               clearSelection();
               renderLeftPanel();
               renderAll();
@@ -1765,10 +2393,17 @@
     }
 
     function clearSelection() {
+      const hadSelection = state.selectedId !== null;
       state.selectedId = null;
       state.selectedType = null;
       document.getElementById('right-sidebar').classList.add('hidden');
       renderHandles();
+      if (hadSelection) {
+        renderStructure();
+        renderCables();
+        renderDevices();
+        refreshSidebarLists();
+      }
     }
 
     function renderInspector() {
@@ -1882,6 +2517,41 @@
                 <span id="insp-fov-val" class="font-mono-num" style="color: var(--accent-text);">${dev.fov}°</span>
               </div>
               <input id="insp-dev-fov" type="range" min="25" max="140" value="${dev.fov}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <div class="pt-1 border-t border-cad space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sub">ขนาดกล้อง</span>
+                  <span id="insp-cam-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getCameraScale(dev).toFixed(2)}x ${dev.scale ? '' : '(เริ่มต้น)'}</span>
+                </div>
+                <input id="insp-cam-scale" type="range" min="0.5" max="2.5" step="0.05" value="${getCameraScale(dev)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+                ${isEditable ? `
+                  <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                    <button id="btn-cam-scale-reset" type="button" class="cad-btn py-1 rounded text-[10px]">ใช้ค่าเริ่มต้น</button>
+                    <button id="btn-cam-scale-set-def" type="button" class="cad-btn py-1 rounded text-[10px]">ตั้งเป็นค่าเริ่มต้น</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          ${dev.type === 'switch' || dev.type === 'nvr' ? `
+            <div class="cad-card border p-2.5 rounded-md space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sub">องศาการหมุน (${dev.type === 'switch' ? 'Switch' : 'NVR'})</span>
+                <span id="insp-angle-val" class="font-mono-num" style="color: var(--accent-text);">${dev.angle || 0}°</span>
+              </div>
+              <input id="insp-dev-angle" type="range" min="0" max="359" step="1" value="${dev.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              ${isEditable ? `
+                <button id="btn-dev-rot-90" type="button" class="cad-btn w-full py-1 rounded text-[11px] flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-rotate-right"></i> หมุนเพิ่ม 90°
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${dev.labelOffset ? `
+            <div class="cad-card border rounded-md px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-dim"><i class="fa-solid fa-tag mr-1"></i>ป้ายชื่อวางแบบกำหนดเอง</span>
+              ${isEditable ? `<button id="btn-reset-label-pos" type="button" class="cad-btn px-2 py-0.5 rounded text-[10px]">จัดอัตโนมัติ</button>` : ''}
             </div>
           ` : ''}
 
@@ -1890,19 +2560,40 @@
             <textarea id="insp-dev-notes" rows="2" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">${escapeHtml(dev.notes)}</textarea>
           </div>
 
-          <div class="cad-card border rounded-md p-2.5 space-y-1.5">
-            <div class="text-dim font-medium">สายสัญญาณที่เชื่อมต่อ (${connectedCables.length} เส้น)</div>
-            ${connectedCables.length === 0 ? '<div class="text-dim text-[11px]">ยังไม่มีสายเชื่อมต่อ</div>' : connectedCables.map(c => {
-              const otherId = c.fromId === dev.id ? c.toId : c.fromId;
-              const otherDev = state.devices.find(x => x.id === otherId);
-              const style = CABLE_STYLES[c.type] || CABLE_STYLES.cat6;
-              return `
-                <div class="flex items-center justify-between cad-panel border border-cad px-2 py-1 rounded">
-                  <span class="truncate text-sub"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${style.color}"></span>${escapeHtml(otherDev ? otherDev.name : 'ไม่ทราบ')}</span>
-                  <span class="text-dim font-mono-num text-[11px] shrink-0">${calcCableLengthMeters(c)} m.</span>
+          <div class="cad-card border rounded-md p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-dim font-medium">${dev.type === 'switch' ? 'ตารางอุปกรณ์ & พอร์ตเชื่อมต่อ' : 'สายสัญญาณที่เชื่อมต่อ'} (${connectedCables.length} เส้น)</span>
+            </div>
+            ${connectedCables.length === 0 ? '<div class="text-dim text-[11px]">ยังไม่มีสายเชื่อมต่อ</div>' : `
+              <div class="space-y-1.5">
+                <div class="grid ${dev.type === 'switch' || dev.type === 'nvr' ? 'grid-cols-[1fr_72px_44px]' : 'grid-cols-[1fr_64px_44px]'} gap-1.5 text-[10px] text-dim px-1">
+                  <span>อุปกรณ์ปลายทาง</span>
+                  <span>พอร์ต (Port)</span>
+                  <span class="text-right">ระยะ</span>
                 </div>
-              `;
-            }).join('')}
+                ${connectedCables.map(c => {
+                  const isFrom = c.fromId === dev.id;
+                  const otherId = isFrom ? c.toId : c.fromId;
+                  const otherDev = state.devices.find(x => x.id === otherId);
+                  const cabColor = getCableColor(c);
+                  const portVal = isFrom ? (c.fromPort || '') : (c.toPort || '');
+                  const dotStyle = c.isMain
+                    ? `background: repeating-linear-gradient(45deg, ${cabColor} 0 3px, #ffffff 3px 6px)`
+                    : `background: ${cabColor}`;
+                  return `
+                    <div class="grid ${dev.type === 'switch' || dev.type === 'nvr' ? 'grid-cols-[1fr_72px_44px]' : 'grid-cols-[1fr_64px_44px]'} items-center gap-1.5 cad-panel border border-cad px-1.5 py-1 rounded">
+                      <span class="truncate text-sub text-[11px]" title="${escapeHtml(otherDev ? otherDev.name : 'ไม่ทราบ')}">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full mr-1 align-middle" style="${dotStyle}"></span>${escapeHtml(otherDev ? otherDev.name : 'ไม่ทราบ')}
+                      </span>
+                      <input type="text" data-cab-port-id="${c.id}" data-cab-port-end="${isFrom ? 'fromPort' : 'toPort'}"
+                             value="${escapeHtml(portVal)}" placeholder="เช่น P1" ${isEditable ? '' : 'disabled'}
+                             class="insp-cab-port-input cad-input w-full rounded px-1.5 py-0.5 text-[10px] font-mono-num text-main" />
+                      <span class="text-dim font-mono-num text-[10px] text-right shrink-0">${calcCableLengthMeters(c)}m</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
           </div>
 
           ${isEditable ? `
@@ -1969,17 +2660,94 @@
           document.getElementById('insp-dev-status').onchange = (e) => { pushHistory(); dev.status = e.target.value; renderDevices(); renderFOV(); renderDeviceListOnly(); scheduleAutoSave(true); };
 
           if (dev.type === 'camera') {
-            document.getElementById('insp-dev-angle').oninput = (e) => {
-              dev.angle = parseInt(e.target.value);
+            const angEl = document.getElementById('insp-dev-angle');
+            const fovEl = document.getElementById('insp-dev-fov');
+            const bindSliderHistory = (el) => {
+              el.onpointerdown = () => { if (!el.dataset.histSaved) { pushHistory(); el.dataset.histSaved = '1'; } };
+              el.onchange = () => { delete el.dataset.histSaved; scheduleAutoSave(true); };
+            };
+            bindSliderHistory(angEl);
+            bindSliderHistory(fovEl);
+            angEl.oninput = (e) => {
+              dev.angle = parseInt(e.target.value) || 0;
               document.getElementById('insp-angle-val').textContent = dev.angle + '°';
               renderDevices(); renderFOV(); scheduleAutoSave(false);
             };
-            document.getElementById('insp-dev-fov').oninput = (e) => {
-              dev.fov = parseInt(e.target.value);
+            fovEl.oninput = (e) => {
+              dev.fov = parseInt(e.target.value) || 75;
               document.getElementById('insp-fov-val').textContent = dev.fov + '°';
               renderFOV(); scheduleAutoSave(false);
             };
+            const scaleEl = document.getElementById('insp-cam-scale');
+            if (scaleEl) {
+              bindSliderHistory(scaleEl);
+              scaleEl.oninput = (e) => {
+                dev.scale = parseFloat(e.target.value) || 1.0;
+                const sv = document.getElementById('insp-cam-scale-val');
+                if (sv) sv.textContent = `${dev.scale.toFixed(2)}x`;
+                renderDevices(); scheduleAutoSave(false);
+              };
+            }
+            const btnCamReset = document.getElementById('btn-cam-scale-reset');
+            if (btnCamReset) {
+              btnCamReset.onclick = () => {
+                pushHistory();
+                dev.scale = null;
+                renderDevices(); renderInspector(); scheduleAutoSave(true);
+              };
+            }
+            const btnCamSetDef = document.getElementById('btn-cam-scale-set-def');
+            if (btnCamSetDef) {
+              btnCamSetDef.onclick = () => {
+                pushHistory();
+                state.defaultCameraScale = getCameraScale(dev);
+                dev.scale = null;
+                renderDevices(); renderLeftPanel(); renderInspector(); scheduleAutoSave(true);
+              };
+            }
+          } else if (dev.type === 'switch' || dev.type === 'nvr') {
+            const angEl = document.getElementById('insp-dev-angle');
+            if (angEl) {
+              angEl.onpointerdown = () => { if (!angEl.dataset.histSaved) { pushHistory(); angEl.dataset.histSaved = '1'; } };
+              angEl.onchange = () => { delete angEl.dataset.histSaved; scheduleAutoSave(true); };
+              angEl.oninput = (e) => {
+                dev.angle = parseInt(e.target.value) || 0;
+                const av = document.getElementById('insp-angle-val');
+                if (av) av.textContent = dev.angle + '°';
+                renderDevices(); renderCables(); renderHandles(); scheduleAutoSave(false);
+              };
+            }
+            const btnRot90 = document.getElementById('btn-dev-rot-90');
+            if (btnRot90) {
+              btnRot90.onclick = () => {
+                pushHistory();
+                dev.angle = ((dev.angle || 0) + 90) % 360;
+                renderDevices(); renderCables(); renderHandles(); renderInspector(); scheduleAutoSave(true);
+              };
+            }
           }
+
+          const btnResetLbl = document.getElementById('btn-reset-label-pos');
+          if (btnResetLbl) {
+            btnResetLbl.onclick = () => {
+              pushHistory();
+              dev.labelOffset = null;
+              renderDevices(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
+
+          content.querySelectorAll('.insp-cab-port-input').forEach(inp => {
+            inp.onfocus = () => { if (!inp.dataset.histSaved) { pushHistory(); inp.dataset.histSaved = '1'; } };
+            inp.onblur = () => { delete inp.dataset.histSaved; scheduleAutoSave(true); };
+            inp.oninput = (e) => {
+              const cab = state.cables.find(c => c.id === inp.dataset.cabPortId);
+              if (cab) {
+                cab[inp.dataset.cabPortEnd] = e.target.value;
+                scheduleAutoSave(false);
+              }
+            };
+          });
+
           document.getElementById('btn-dup-dev').onclick = () => duplicateSelected();
           document.getElementById('btn-del-dev').onclick = () => deleteSelectedItem();
         }
@@ -1987,16 +2755,21 @@
       } else if (state.selectedType === 'cable') {
         const cable = state.cables.find(c => c.id === state.selectedId);
         if (!cable) return clearSelection();
-        const style = CABLE_STYLES[cable.type] || CABLE_STYLES.cat6;
+        const activeColor = getCableColor(cable);
+        const activeWidth = getCableWidth(cable);
         const d1 = state.devices.find(d => d.id === cable.fromId);
         const d2 = state.devices.find(d => d.id === cable.toId);
         title.textContent = 'รายละเอียดสายสัญญาณ';
-        badge.style.backgroundColor = style.color;
+        badge.style.backgroundColor = activeColor;
 
         content.innerHTML = `
           <div class="cad-card border p-2.5 rounded-md space-y-1">
             <div class="text-dim">ต้นทาง → ปลายทาง</div>
-            <div class="font-medium text-main">${escapeHtml(d1?.name || '?')} <i class="fa-solid fa-arrow-right mx-1 text-dim"></i> ${escapeHtml(d2?.name || '?')}</div>
+            <div class="font-medium text-main">
+              ${escapeHtml(d1?.name || '?')}${cable.fromPort ? ` <span class="text-[10px] font-mono-num text-dim">[${escapeHtml(cable.fromPort)}]</span>` : ''}
+              <i class="fa-solid fa-arrow-right mx-1 text-dim"></i>
+              ${escapeHtml(d2?.name || '?')}${cable.toPort ? ` <span class="text-[10px] font-mono-num text-dim">[${escapeHtml(cable.toPort)}]</span>` : ''}
+            </div>
             <div id="insp-cab-len-val" class="font-mono-num text-xs pt-0.5" style="color: var(--col-ok);">ระยะสายรวม: ${calcCableLengthMeters(cable)} m. (${(cable.waypoints || []).length} มุม)</div>
           </div>
 
@@ -2005,6 +2778,38 @@
             <select id="insp-cab-type" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">
               ${Object.entries(CABLE_STYLES).map(([k, v]) => `<option value="${k}" ${cable.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}
             </select>
+          </div>
+
+          <div class="cad-card border rounded-md p-2.5 space-y-2">
+            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span class="text-sub font-medium">สายหลัก Main (สีสลับขาว)</span>
+              <input id="insp-cab-main" type="checkbox" ${cable.isMain ? 'checked' : ''} ${isEditable ? '' : 'disabled'} class="accent-amber-600 w-4 h-4" />
+            </label>
+            <div class="pt-1.5 border-t border-cad space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-dim">ความหนาเส้นสาย (ละเอียด)</span>
+                ${isEditable && cable.width ? `<button id="btn-cab-width-reset" type="button" class="text-[10px] hover:underline" style="color: var(--accent-text);">ใช้ค่าเริ่มต้น</button>` : `<span class="text-[10px] text-dim">${cable.width ? 'กำหนดเอง' : 'ค่าเริ่มต้น'}</span>`}
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="insp-cab-width" type="range" min="0.3" max="6.0" step="0.05" value="${activeWidth}" ${isEditable ? '' : 'disabled'} class="flex-1 cad-slider" />
+                <input id="insp-cab-width-num" type="number" min="0.3" max="8.0" step="0.05" value="${activeWidth}" ${isEditable ? '' : 'disabled'} class="cad-input w-16 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-dim">สีเส้นสายนี้</label>
+              ${isEditable && cable.color ? `<button id="btn-cab-color-reset" class="text-[10px] hover:underline" style="color: var(--accent-text);">ใช้สีตามประเภทสาย</button>` : `<span class="text-[10px] text-dim">${cable.color ? 'กำหนดเอง' : 'ตามธีม/ประเภท'}</span>`}
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="insp-cab-color" type="color" value="${activeColor}" ${isEditable ? '' : 'disabled'} class="w-9 h-7 rounded border border-cad bg-transparent cursor-pointer p-0.5 shrink-0" />
+              <div class="flex flex-wrap gap-1 flex-1">
+                ${CABLE_COLOR_PRESETS.slice(0, 10).map(col => `
+                  <button type="button" data-preset-col="${col}" ${isEditable ? '' : 'disabled'} class="cab-color-swatch w-4 h-4 rounded-sm border ${activeColor.toLowerCase() === col.toLowerCase() ? 'ring-1 ring-white scale-110' : 'border-black/20'}" style="background:${col}" title="${col}"></button>
+                `).join('')}
+              </div>
+            </div>
           </div>
 
           <div class="space-y-1">
@@ -2017,7 +2822,7 @@
               <div class="font-medium text-main">การดัดแนวสาย:</div>
               <ul class="list-disc pl-4 space-y-0.5 text-dim">
                 <li>ลากจุดสีขาวเพื่อขยับมุมสาย</li>
-                <li>แตะจุดสีน้ำเงินกึ่งกลางเพื่อเพิ่มมุมหักใหม่</li>
+                <li>แตะจุดกึ่งกลางเส้นเพื่อเพิ่มมุมหักใหม่</li>
                 <li>ดับเบิลแตะจุดสีขาว หรือกดปุ่มด้านล่างเพื่อลบมุม</li>
               </ul>
               ${(cable.waypoints && cable.waypoints.length > 0) ? `
@@ -2039,6 +2844,60 @@
 
         if (isEditable) {
           document.getElementById('insp-cab-type').onchange = (e) => { pushHistory(); cable.type = e.target.value; renderCables(); renderInspector(); scheduleAutoSave(true); };
+          const cabMainEl = document.getElementById('insp-cab-main');
+          if (cabMainEl) {
+            cabMainEl.onchange = (e) => { pushHistory(); cable.isMain = e.target.checked; renderCables(); scheduleAutoSave(true); };
+          }
+          const cabWRange = document.getElementById('insp-cab-width');
+          const cabWNum = document.getElementById('insp-cab-width-num');
+          if (cabWRange && cabWNum) {
+            cabWRange.onpointerdown = () => { if (!cabWRange.dataset.histSaved) { pushHistory(); cabWRange.dataset.histSaved = '1'; } };
+            cabWRange.onchange = () => { delete cabWRange.dataset.histSaved; renderInspector(); scheduleAutoSave(true); };
+            cabWRange.oninput = (e) => {
+              const v = Math.max(0.3, Math.min(8, parseFloat(e.target.value) || 1.5));
+              cable.width = +v.toFixed(2);
+              cabWNum.value = cable.width;
+              renderCables(); scheduleAutoSave(false);
+            };
+            cabWNum.onchange = (e) => {
+              pushHistory();
+              const v = Math.max(0.3, Math.min(8, parseFloat(e.target.value) || 1.5));
+              cable.width = +v.toFixed(2);
+              cabWRange.value = Math.min(6, cable.width);
+              renderCables(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
+          const btnCabWReset = document.getElementById('btn-cab-width-reset');
+          if (btnCabWReset) {
+            btnCabWReset.onclick = () => { pushHistory(); cable.width = null; renderCables(); renderInspector(); scheduleAutoSave(true); };
+          }
+          const cabColorEl = document.getElementById('insp-cab-color');
+          cabColorEl.oninput = (e) => {
+            cable.color = e.target.value;
+            badge.style.backgroundColor = cable.color;
+            renderCables();
+            scheduleAutoSave(false);
+          };
+          cabColorEl.onchange = () => { pushHistory(); renderInspector(); scheduleAutoSave(true); };
+          content.querySelectorAll('.cab-color-swatch').forEach(btn => {
+            btn.onclick = () => {
+              pushHistory();
+              cable.color = btn.dataset.presetCol;
+              renderCables();
+              renderInspector();
+              scheduleAutoSave(true);
+            };
+          });
+          const btnResetCol = document.getElementById('btn-cab-color-reset');
+          if (btnResetCol) {
+            btnResetCol.onclick = () => {
+              pushHistory();
+              cable.color = '';
+              renderCables();
+              renderInspector();
+              scheduleAutoSave(true);
+            };
+          }
           const cabLabelEl = document.getElementById('insp-cab-label');
           cabLabelEl.onfocus = () => { if (!cabLabelEl.dataset.histSaved) { pushHistory(); cabLabelEl.dataset.histSaved = '1'; } };
           cabLabelEl.onblur = () => { delete cabLabelEl.dataset.histSaved; scheduleAutoSave(true); };
@@ -2105,6 +2964,11 @@
             </div>
           `;
         } else if (st.type === 'polygon') {
+          const edgeRows = st.points.map((p, idx) => {
+            const next = st.points[(idx + 1) % st.points.length];
+            const lenM = toMeters(Math.hypot(next.x - p.x, next.y - p.y));
+            return `<div class="flex items-center justify-between py-0.5 border-b border-cad/50 last:border-0"><span class="text-sub">ด้านที่ ${idx + 1}</span><span class="font-mono-num text-main">${lenM} m.</span></div>`;
+          }).join('');
           extraHtml = `
             <div id="insp-st-metric" class="cad-card border p-2 rounded-md font-mono-num" style="color: var(--col-ok);">พื้นที่รวม: ~${calcPolygonAreaMeters(st.points)} ตร.ม. (${st.points.length} มุม)</div>
             <div class="space-y-1">
@@ -2116,6 +2980,10 @@
             <div class="space-y-1">
               <label class="text-dim">ชื่อพื้นที่ / อาคาร</label>
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+            </div>
+            <div class="cad-card border rounded-md p-2 space-y-1 text-[11px]">
+              <div class="text-dim font-medium">ระยะแนวเส้นตรงแต่ละด้าน (${st.points.length} ด้าน)</div>
+              <div id="insp-poly-edges" class="max-h-36 overflow-y-auto pr-0.5">${edgeRows}</div>
             </div>
             ${isEditable && st.points.length > 3 ? `
               <button id="btn-pop-poly-pt" class="cad-btn w-full py-1.5 rounded-md text-[11px] flex items-center justify-center gap-1">
@@ -2143,8 +3011,8 @@
               </select>
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการวาง</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
-              <input id="insp-door-angle" type="range" min="0" max="315" step="45" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <div class="flex justify-between"><label class="text-dim">องศาการวาง (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
+              <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
             ${isEditable ? `
               <button id="btn-flip-door" class="cad-btn w-full py-1.5 rounded-md text-xs">
@@ -2180,8 +3048,8 @@
               </select>
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาแนวรางเลื่อน</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
-              <input id="insp-door-angle" type="range" min="0" max="315" step="45" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <div class="flex justify-between"><label class="text-dim">องศาแนวรางเลื่อน (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
+              <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
         } else if (st.type === 'window') {
@@ -2195,8 +3063,8 @@
               <input id="insp-door-len" type="number" step="0.5" min="0.5" max="40" value="${toMeters(st.length || 40)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการวาง</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
-              <input id="insp-door-angle" type="range" min="0" max="315" step="45" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <div class="flex justify-between"><label class="text-dim">องศาการวาง (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
+              <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
         } else if (st.type === 'stairs') {
@@ -2220,20 +3088,37 @@
               <input id="insp-st-steps" type="number" min="3" max="30" value="${st.steps || 8}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการหมุน</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
-              <input id="insp-door-angle" type="range" min="0" max="315" step="45" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <div class="flex justify-between"><label class="text-dim">องศาการหมุน (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
+              <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
         } else if (st.type === 'pillar') {
+          const pw = st.width || st.size || 24;
+          const ph = st.height || st.size || 24;
+          const pShape = st.shape === 'circle' ? 'circle' : 'rect';
           extraHtml = `
             <div class="space-y-1">
               <label class="text-dim">รหัสเสา</label>
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
             <div class="space-y-1">
-              <label class="text-dim">ขนาดเสา (m.)</label>
-              <input id="insp-st-size" type="number" step="0.2" min="0.4" max="5" value="${toMeters(st.size)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
+              <label class="text-dim">รูปทรงเสา</label>
+              <select id="insp-pillar-shape" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">
+                <option value="rect" ${pShape === 'rect' ? 'selected' : ''}>เสาสี่เหลี่ยม</option>
+                <option value="circle" ${pShape === 'circle' ? 'selected' : ''}>เสาต้นกลม / วงรี</option>
+              </select>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="text-dim">ความกว้าง (m.)</label>
+                <input id="insp-pillar-w" type="number" step="0.2" min="0.4" max="20" value="${toMeters(pw)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-dim">ความยาว (m.)</label>
+                <input id="insp-pillar-h" type="number" step="0.2" min="0.4" max="20" value="${toMeters(ph)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
+              </div>
+            </div>
+            ${isEditable ? `<div class="text-[11px] text-dim"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ลากจุดมุมขวาล่างของเสาบนผังเพื่อปรับขนาดอิสระ (กด Shift เพื่อคงสัดส่วน)</div>` : ''}
           `;
         } else if (st.type === 'text') {
           extraHtml = `
@@ -2277,23 +3162,42 @@
           if (document.getElementById('insp-st-zstyle')) document.getElementById('insp-st-zstyle').onchange = (e) => { pushHistory(); st.zoneStyle = e.target.value; renderStructure(); scheduleAutoSave(true); };
           if (document.getElementById('btn-pop-poly-pt')) document.getElementById('btn-pop-poly-pt').onclick = () => { pushHistory(); st.points.pop(); renderStructure(); renderHandles(); renderInspector(); scheduleAutoSave(true); };
           if (document.getElementById('insp-st-w')) {
-            document.getElementById('insp-st-w').onchange = (e) => { pushHistory(); st.width = Math.max(10, toPx(e.target.value)); renderStructure(); renderHandles(); scheduleAutoSave(true); };
-            document.getElementById('insp-st-h').onchange = (e) => { pushHistory(); st.height = Math.max(10, toPx(e.target.value)); renderStructure(); renderHandles(); scheduleAutoSave(true); };
+            document.getElementById('insp-st-w').onchange = (e) => { pushHistory(); st.width = Math.max(10, toPx(e.target.value) || 10); renderStructure(); renderHandles(); scheduleAutoSave(true); };
+            document.getElementById('insp-st-h').onchange = (e) => { pushHistory(); st.height = Math.max(10, toPx(e.target.value) || 10); renderStructure(); renderHandles(); scheduleAutoSave(true); };
           }
           if (document.getElementById('insp-st-steps')) document.getElementById('insp-st-steps').onchange = (e) => { pushHistory(); st.steps = Math.max(3, parseInt(e.target.value) || 8); renderStructure(); scheduleAutoSave(true); };
-          if (document.getElementById('insp-door-len')) document.getElementById('insp-door-len').onchange = (e) => { pushHistory(); st.length = Math.max(5, toPx(e.target.value)); renderStructure(); renderHandles(); scheduleAutoSave(true); };
+          if (document.getElementById('insp-door-len')) document.getElementById('insp-door-len').onchange = (e) => { pushHistory(); st.length = Math.max(5, toPx(e.target.value) || 35); renderStructure(); renderHandles(); scheduleAutoSave(true); };
           if (document.getElementById('insp-slide-dir')) document.getElementById('insp-slide-dir').onchange = (e) => { pushHistory(); st.slideDir = e.target.value; renderStructure(); scheduleAutoSave(true); };
           if (document.getElementById('insp-door-arrow')) document.getElementById('insp-door-arrow').onchange = (e) => { pushHistory(); st.arrowDir = e.target.value; renderStructure(); scheduleAutoSave(true); };
           if (document.getElementById('insp-door-angle')) {
-            document.getElementById('insp-door-angle').oninput = (e) => {
-              st.angle = parseInt(e.target.value);
+            const doorAngEl = document.getElementById('insp-door-angle');
+            doorAngEl.onpointerdown = () => { if (!doorAngEl.dataset.histSaved) { pushHistory(); doorAngEl.dataset.histSaved = '1'; } };
+            doorAngEl.onchange = () => { delete doorAngEl.dataset.histSaved; scheduleAutoSave(true); };
+            doorAngEl.oninput = (e) => {
+              st.angle = parseInt(e.target.value) || 0;
               document.getElementById('insp-door-ang-val').textContent = st.angle + '°';
               renderStructure(); renderHandles(); scheduleAutoSave(false);
             };
           }
           if (document.getElementById('btn-flip-door')) document.getElementById('btn-flip-door').onclick = () => { pushHistory(); st.flip = !st.flip; renderStructure(); scheduleAutoSave(true); };
-          if (document.getElementById('insp-st-size')) document.getElementById('insp-st-size').onchange = (e) => { pushHistory(); st.size = Math.max(4, toPx(e.target.value)); renderStructure(); scheduleAutoSave(true); };
-          if (document.getElementById('insp-st-fsize')) document.getElementById('insp-st-fsize').onchange = (e) => { pushHistory(); st.fontSize = Math.max(10, parseInt(e.target.value)); renderStructure(); scheduleAutoSave(true); };
+          if (document.getElementById('insp-pillar-shape')) {
+            document.getElementById('insp-pillar-shape').onchange = (e) => { pushHistory(); st.shape = e.target.value; renderStructure(); renderHandles(); scheduleAutoSave(true); };
+          }
+          if (document.getElementById('insp-pillar-w')) {
+            document.getElementById('insp-pillar-w').onchange = (e) => {
+              pushHistory();
+              st.width = Math.max(4, toPx(e.target.value) || 24);
+              st.size = Math.round((st.width + (st.height || st.size || 24)) / 2);
+              renderStructure(); renderHandles(); scheduleAutoSave(true);
+            };
+            document.getElementById('insp-pillar-h').onchange = (e) => {
+              pushHistory();
+              st.height = Math.max(4, toPx(e.target.value) || 24);
+              st.size = Math.round(((st.width || st.size || 24) + st.height) / 2);
+              renderStructure(); renderHandles(); scheduleAutoSave(true);
+            };
+          }
+          if (document.getElementById('insp-st-fsize')) document.getElementById('insp-st-fsize').onchange = (e) => { pushHistory(); st.fontSize = Math.max(10, parseInt(e.target.value) || 15); renderStructure(); scheduleAutoSave(true); };
           document.getElementById('btn-dup-st').onclick = () => duplicateSelected();
           document.getElementById('btn-del-st').onclick = () => deleteSelectedItem();
         }
@@ -2315,11 +3219,24 @@
           mEl.textContent = st.type === 'wall' ? `ความยาวเส้น: ${lenM} m.` : `ระยะที่วัดได้: ${lenM} m.`;
         } else if (st.type === 'polygon' && mEl) {
           mEl.textContent = `พื้นที่รวม: ~${calcPolygonAreaMeters(st.points)} ตร.ม. (${st.points.length} มุม)`;
+          const edgesEl = document.getElementById('insp-poly-edges');
+          if (edgesEl) {
+            edgesEl.innerHTML = st.points.map((p, idx) => {
+              const next = st.points[(idx + 1) % st.points.length];
+              const lenM = toMeters(Math.hypot(next.x - p.x, next.y - p.y));
+              return `<div class="flex items-center justify-between py-0.5 border-b border-cad/50 last:border-0"><span class="text-sub">ด้านที่ ${idx + 1}</span><span class="font-mono-num text-main">${lenM} m.</span></div>`;
+            }).join('');
+          }
         } else if (st.type === 'zone' || st.type === 'stairs') {
           const wEl = document.getElementById('insp-st-w');
           const hEl = document.getElementById('insp-st-h');
           if (wEl) wEl.value = toMeters(st.width);
           if (hEl) hEl.value = toMeters(st.height);
+        } else if (st.type === 'pillar') {
+          const pwEl = document.getElementById('insp-pillar-w');
+          const phEl = document.getElementById('insp-pillar-h');
+          if (pwEl) pwEl.value = toMeters(st.width || st.size || 24);
+          if (phEl) phEl.value = toMeters(st.height || st.size || 24);
         } else if (st.type === 'door' || st.type === 'sliding_door' || st.type === 'window') {
           const lenEl = document.getElementById('insp-door-len');
           const angEl = document.getElementById('insp-door-ang-val');
@@ -2332,6 +3249,47 @@
     // =========================================================================
     // 8. SVG RENDERING ENGINE (ARCHITECTURAL Z-ORDER, UPRIGHT LABELS, TOUCH HANDLES)
     // =========================================================================
+    function renderCableLegend() {
+      const box = document.getElementById('cable-legend-box');
+      if (!box) return;
+      box.style.display = state.visibility.cables ? '' : 'none';
+      const itemsHtml = Object.entries(CABLE_STYLES).map(([k, v]) => {
+        const col = getCableTypeColor(k);
+        const swatch = v.dash
+          ? `<span class="w-3.5 h-0 border-t-2 border-dashed" style="border-color:${col}"></span>`
+          : `<span class="w-3.5 h-0.5 rounded-full" style="background:${col}"></span>`;
+        return `<span class="flex items-center gap-1.5">${swatch}${v.shortLabel}</span>`;
+      }).join('');
+      const mainSwatch = `<span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded-full" style="background:repeating-linear-gradient(90deg, ${getCableTypeColor('cat6')} 0 4px, #ffffff 4px 8px)"></span>Main</span>`;
+      box.innerHTML = `${itemsHtml}${mainSwatch}<span class="text-dim border-l border-cad pl-2.5">1 ช่อง = 1 m.</span>`;
+    }
+
+    function renderFloorSwitcher() {
+      const bar = document.getElementById('floor-switcher-bar');
+      if (!bar) return;
+      const floors = state.floors && state.floors.length ? state.floors : createDefaultFloors();
+      bar.innerHTML = floors.map(fl => {
+        const isActive = fl.id === state.activeFloorId;
+        const devCount = Array.isArray(fl.devices) ? fl.devices.length : 0;
+        return `
+          <button data-floor-id="${fl.id}" class="floor-tab-btn px-2 sm:px-2.5 h-7 rounded text-[11px] font-medium flex items-center gap-1 transition shrink-0 ${isActive ? 'cad-tab-active' : 'cad-tab-idle'}">
+            <span>${escapeHtml(fl.name)}</span>
+            ${devCount > 0 ? `<span class="text-[9px] font-mono-num opacity-75">(${devCount})</span>` : ''}
+          </button>
+        `;
+      }).join('') + `
+        <button id="btn-add-floor" title="เพิ่มชั้นใหม่" class="w-7 h-7 rounded flex items-center justify-center text-dim hover:text-main transition shrink-0">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+        </button>
+      `;
+
+      bar.querySelectorAll('.floor-tab-btn').forEach(btn => {
+        btn.onclick = () => switchFloor(btn.dataset.floorId);
+      });
+      const btnAdd = document.getElementById('btn-add-floor');
+      if (btnAdd) btnAdd.onclick = addNewFloor;
+    }
+
     function renderAll() {
       updateViewportTransform();
       renderBgImage();
@@ -2342,13 +3300,15 @@
       renderHandles();
       updateStats();
       updateUndoRedoButtons();
-      document.getElementById('cable-legend-box').style.display = state.visibility.cables ? '' : 'none';
+      renderCableLegend();
+      renderFloorSwitcher();
     }
 
     function updateViewportTransform() {
       const vg = document.getElementById('viewport-group');
       vg.setAttribute('transform', `translate(${state.viewport.x}, ${state.viewport.y}) scale(${state.viewport.scale})`);
       document.getElementById('zoom-level').textContent = `${Math.round(state.viewport.scale * 100)}%`;
+      if (state.selectedId) renderHandles();
     }
 
     function renderBgImage() {
@@ -2428,9 +3388,33 @@
           const minY = Math.min(...st.points.map(p => p.y));
           const cy = st.zoneStyle === 'restricted' ? (st.points.reduce((s, p) => s + p.y, 0) / st.points.length) : (minY + 22);
           const textColor = st.zoneStyle === 'restricted' ? (isDay ? '#b5403a' : '#c75650') : (isDay ? '#1c1b18' : '#e6e2d8');
+          let edgeDimsSvg = '';
+          if (isSel && isStructMode) {
+            const dimCol = selStroke;
+            edgeDimsSvg = st.points.map((p, idx) => {
+              const next = st.points[(idx + 1) % st.points.length];
+              const dx = next.x - p.x;
+              const dy = next.y - p.y;
+              const segLen = Math.hypot(dx, dy);
+              if (segLen < 18) return '';
+              const mx = (p.x + next.x) / 2;
+              const my = (p.y + next.y) / 2;
+              let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+              if (ang > 90 || ang < -90) ang += 180;
+              const txt = `${toMeters(segLen)}m`;
+              const pw = Math.max(30, txt.length * 5.2 + 8);
+              return `
+                <g transform="translate(${mx}, ${my}) rotate(${ang})" class="pointer-events-none">
+                  <rect x="${-pw / 2}" y="-6.5" width="${pw}" height="12" rx="2" fill="${canvasBg}" fill-opacity="0.88" stroke="${dimCol}" stroke-width="0.65" />
+                  <text x="0" y="2.2" text-anchor="middle" fill="${dimCol}" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
+                </g>
+              `;
+            }).join('');
+          }
           return `
             <g data-st-id="${st.id}" class="${cls}">
               <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? z.strokeWidth + 1 : z.strokeWidth}" stroke-linejoin="round" />
+              ${edgeDimsSvg}
               ${st.label ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${textColor}" font-size="12" font-weight="600">${escapeHtml(st.label)}</text>` : ''}
             </g>
           `;
@@ -2439,11 +3423,27 @@
           const stroke = isSel ? selStroke : (isDay ? w.strokeDay : w.strokeNight);
           const mx = (st.x1 + st.x2) / 2;
           const my = (st.y1 + st.y2) / 2;
+          const drawW = isSel ? w.width + 1 : w.width;
+          let fenceCapsSvg = '';
+          if (st.wallStyle === 'fence') {
+            const dx = st.x2 - st.x1;
+            const dy = st.y2 - st.y1;
+            const len = Math.hypot(dx, dy);
+            if (len > 0) {
+              const nx = (-dy / len) * 6.5;
+              const ny = (dx / len) * 6.5;
+              fenceCapsSvg = `
+                <line x1="${(st.x1 - nx).toFixed(2)}" y1="${(st.y1 - ny).toFixed(2)}" x2="${(st.x1 + nx).toFixed(2)}" y2="${(st.y1 + ny).toFixed(2)}" stroke="${stroke}" stroke-width="${drawW}" stroke-linecap="round" />
+                <line x1="${(st.x2 - nx).toFixed(2)}" y1="${(st.y2 - ny).toFixed(2)}" x2="${(st.x2 + nx).toFixed(2)}" y2="${(st.y2 + ny).toFixed(2)}" stroke="${stroke}" stroke-width="${drawW}" stroke-linecap="round" />
+              `;
+            }
+          }
           return `
             <g data-st-id="${st.id}" class="${cls}">
               <line x1="${st.x1}" y1="${st.y1}" x2="${st.x2}" y2="${st.y2}" stroke="transparent" stroke-width="18" />
               <line x1="${st.x1}" y1="${st.y1}" x2="${st.x2}" y2="${st.y2}"
-                    stroke="${stroke}" stroke-width="${isSel ? w.width + 1 : w.width}" stroke-dasharray="${w.dash}" stroke-linecap="round" />
+                    stroke="${stroke}" stroke-width="${drawW}" stroke-dasharray="${w.dash}" stroke-linecap="round" />
+              ${fenceCapsSvg}
               ${st.label ? `<text x="${mx}" y="${my - 8}" text-anchor="middle" fill="${isDay ? '#59544b' : '#9c968a'}" font-size="11" font-weight="500">${escapeHtml(st.label)}</text>` : ''}
             </g>
           `;
@@ -2456,6 +3456,7 @@
           const flipText = (ang > 90 || ang < -90) ? 180 : 0;
           const distText = st.label && st.label.trim() ? st.label : `${toMeters(len)} m.`;
           const dimColor = isSel ? selStroke : (isDay ? '#7a5e39' : '#b89b72');
+          const pillW = Math.max(46, Math.ceil(estimateTextWidth(distText, 5.8) + 14));
           return `
             <g data-st-id="${st.id}" transform="translate(${st.x1}, ${st.y1}) rotate(${ang})" class="${cls}">
               <line x1="0" y1="0" x2="${len}" y2="0" stroke="transparent" stroke-width="18" />
@@ -2465,7 +3466,7 @@
               <polygon points="0,0 6,-2.8 6,2.8" fill="${dimColor}" />
               <polygon points="${len},0 ${len - 6},-2.8 ${len - 6},2.8" fill="${dimColor}" />
               <g transform="translate(${len / 2}, 0) rotate(${flipText})">
-                <rect x="-25" y="-8.5" width="50" height="16" rx="2.5" fill="${canvasBg}" stroke="${dimColor}" stroke-width="0.9" />
+                <rect x="${-pillW / 2}" y="-8.5" width="${pillW}" height="16" rx="2.5" fill="${canvasBg}" stroke="${dimColor}" stroke-width="0.9" />
                 <text x="0" y="3" text-anchor="middle" fill="${dimColor}" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">${escapeHtml(distText)}</text>
               </g>
             </g>
@@ -2541,13 +3542,25 @@
             </g>
           `;
         } else if (st.type === 'pillar') {
-          const half = st.size / 2;
+          const pw = st.width || st.size || 24;
+          const ph = st.height || st.size || 24;
+          const hw = pw / 2;
+          const hh = ph / 2;
+          const pFill = isDay ? '#2e2b26' : '#c9c3b6';
+          const pStroke = isSel ? selStroke : canvasBg;
+          const pCross = isDay ? 'rgba(255,255,255,0.22)' : 'rgba(20,19,18,0.32)';
+          const shapeEl = st.shape === 'circle'
+            ? `<ellipse cx="${st.x}" cy="${st.y}" rx="${hw}" ry="${hh}" fill="${pFill}" stroke="${pStroke}" stroke-width="${isSel ? 2.2 : 1.5}" />
+               <line x1="${st.x - hw * 0.55}" y1="${st.y}" x2="${st.x + hw * 0.55}" y2="${st.y}" stroke="${pCross}" stroke-width="1" />
+               <line x1="${st.x}" y1="${st.y - hh * 0.55}" x2="${st.x}" y2="${st.y + hh * 0.55}" stroke="${pCross}" stroke-width="1" />`
+            : `<rect x="${st.x - hw}" y="${st.y - hh}" width="${pw}" height="${ph}" rx="1.5" fill="${pFill}" stroke="${pStroke}" stroke-width="${isSel ? 2.2 : 1.5}" />
+               <line x1="${st.x - hw + 2}" y1="${st.y - hh + 2}" x2="${st.x + hw - 2}" y2="${st.y + hh - 2}" stroke="${pCross}" stroke-width="1" />
+               <line x1="${st.x + hw - 2}" y1="${st.y - hh + 2}" x2="${st.x - hw + 2}" y2="${st.y + hh - 2}" stroke="${pCross}" stroke-width="1" />`;
           return `
             <g data-st-id="${st.id}" class="${cls}">
-              <rect x="${st.x - half - 4}" y="${st.y - half - 4}" width="${st.size + 8}" height="${st.size + 8}" fill="transparent" />
-              <rect x="${st.x - half}" y="${st.y - half}" width="${st.size}" height="${st.size}"
-                    fill="${isDay ? '#24221e' : '#dedad0'}" stroke="${isSel ? selStroke : canvasBg}" stroke-width="${isSel ? 2.2 : 1.5}" />
-              ${st.label ? `<text x="${st.x}" y="${st.y - half - 5}" text-anchor="middle" fill="${isDay ? '#59544b' : '#9c968a'}" font-size="9.5" font-weight="600">${escapeHtml(st.label)}</text>` : ''}
+              <rect x="${st.x - hw - 4}" y="${st.y - hh - 4}" width="${pw + 8}" height="${ph + 8}" fill="transparent" />
+              ${shapeEl}
+              ${st.label ? `<text x="${st.x}" y="${st.y - hh - 5}" text-anchor="middle" fill="${isDay ? '#59544b' : '#9c968a'}" font-size="9.5" font-weight="600">${escapeHtml(st.label)}</text>` : ''}
             </g>
           `;
         } else if (st.type === 'text') {
@@ -2567,29 +3580,28 @@
       const isDay = state.theme === 'day';
       const selStroke = isDay ? '#8a6d46' : '#c9ae87';
 
+      const anchorMap = computePortAnchorMap();
       layer.innerHTML = state.cables.map(c => {
-        const pts = getCablePoints(c);
+        const pts = getCablePoints(c, anchorMap);
         if (pts.length < 2) return '';
         const style = CABLE_STYLES[c.type] || CABLE_STYLES.cat6;
+        const cabColor = getCableColor(c);
+        const baseW = getCableWidth(c);
         const isSel = state.selectedId === c.id;
+        const drawW = isSel ? baseW + 1.2 : baseW;
+        const strokeCol = isSel ? selStroke : cabColor;
         const ptsAttr = pts.map(p => `${p.x},${p.y}`).join(' ');
 
-        const midSegIdx = Math.floor((pts.length - 1) / 2);
-        const mx = (pts[midSegIdx].x + pts[midSegIdx + 1].x) / 2;
-        const my = (pts[midSegIdx].y + pts[midSegIdx + 1].y) / 2;
-        const distM = calcCableLengthMeters(c);
+        const dashSeg = Math.max(4, Math.round(drawW * 3.2));
+        const cableLinesSvg = c.isMain
+          ? `<polyline points="${ptsAttr}" fill="none" stroke="${strokeCol}" stroke-width="${drawW}" stroke-linejoin="round" stroke-linecap="round" opacity="0.96" />
+             <polyline points="${ptsAttr}" fill="none" stroke="#ffffff" stroke-width="${Math.max(0.6, +(drawW * 0.88).toFixed(2))}" stroke-dasharray="${dashSeg},${dashSeg}" stroke-linejoin="round" stroke-linecap="butt" opacity="0.95" />`
+          : `<polyline points="${ptsAttr}" fill="none" stroke="${strokeCol}" stroke-width="${drawW}" stroke-dasharray="${style.dash}" stroke-linejoin="round" stroke-linecap="round" opacity="0.92" />`;
 
         return `
           <g data-cab-id="${c.id}" class="cursor-pointer">
-            <polyline points="${ptsAttr}" fill="none" stroke="transparent" stroke-width="18" />
-            <polyline points="${ptsAttr}" fill="none" stroke="${isSel ? selStroke : style.color}"
-                      stroke-width="${isSel ? style.width + 1.8 : style.width}"
-                      stroke-dasharray="${style.dash}" stroke-linejoin="round" stroke-linecap="round" opacity="0.92" />
-            ${state.visibility.labels ? `
-              <rect x="${mx - 23}" y="${my - 8.5}" width="46" height="15" rx="2.5"
-                    fill="${isDay ? 'rgba(250,249,246,0.95)' : 'rgba(20,20,19,0.92)'}" stroke="${style.color}" stroke-width="0.9" />
-              <text x="${mx}" y="${my + 2}" text-anchor="middle" fill="${isDay ? '#1c1b18' : '#efece6'}" font-size="9" font-family="JetBrains Mono, monospace" font-weight="600">${distM}m.</text>
-            ` : ''}
+            <polyline points="${ptsAttr}" fill="none" stroke="transparent" stroke-width="${Math.max(12, drawW + 10)}" />
+            ${cableLinesSvg}
           </g>
         `;
       }).join('');
@@ -2600,18 +3612,146 @@
       if (!state.visibility.fov) { layer.innerHTML = ''; return; }
       layer.innerHTML = state.devices.filter(d => d.type === 'camera' && d.status !== 'offline').map(cam => {
         const radius = 115;
-        const halfFov = (cam.fov || 75) / 2;
-        const startRad = ((cam.angle - halfFov) * Math.PI) / 180;
-        const endRad = ((cam.angle + halfFov) * Math.PI) / 180;
+        const fov = Math.max(5, Math.min(359, Number.isFinite(cam.fov) ? cam.fov : 75));
+        const angle = Number.isFinite(cam.angle) ? cam.angle : 0;
+        const halfFov = fov / 2;
+        const startRad = ((angle - halfFov) * Math.PI) / 180;
+        const endRad = ((angle + halfFov) * Math.PI) / 180;
         const x1 = cam.x + radius * Math.cos(startRad);
         const y1 = cam.y + radius * Math.sin(startRad);
         const x2 = cam.x + radius * Math.cos(endRad);
         const y2 = cam.y + radius * Math.sin(endRad);
+        const largeArc = fov > 180 ? 1 : 0;
         return `
-          <path d="M ${cam.x} ${cam.y} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z"
-                fill="url(#fov-grad)" stroke="rgba(59, 105, 120, 0.25)" stroke-width="1" class="pointer-events-none" />
+          <path d="M ${cam.x} ${cam.y} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z"
+                fill="url(#fov-grad)" stroke="rgba(156, 163, 175, 0.32)" stroke-width="1" class="pointer-events-none" />
         `;
       }).join('');
+    }
+
+    function estimateTextWidth(str, charW = 4.9) {
+      let w = 0;
+      for (const ch of String(str || '')) {
+        // Thai combining vowels/tone marks take 0 advance width
+        const code = ch.charCodeAt(0);
+        if ((code >= 0x0E31 && code <= 0x0E3A) || (code >= 0x0E47 && code <= 0x0E4E)) continue;
+        w += charW;
+      }
+      return w;
+    }
+
+    function rectsOverlap(a, b, pad = 2) {
+      return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
+    }
+
+    function computeNonOverlappingDeviceLabels(devices) {
+      const placedLabels = [];
+      const iconBoxes = devices.map(d => ({
+        id: d.id,
+        x: d.x - 11,
+        y: d.y - 10,
+        w: 22,
+        h: 20
+      }));
+
+      // Sort deterministically so label placement stays stable
+      const ordered = [...devices].sort((a, b) => (a.y - b.y) || (a.x - b.x) || a.id.localeCompare(b.id));
+      const result = new Map();
+
+      // Pass A: Place manually positioned labels first so auto-labels dodge them
+      for (const d of ordered) {
+        if (!d.labelOffset || !Number.isFinite(d.labelOffset.dx) || !Number.isFinite(d.labelOffset.dy)) continue;
+        const text = String(d.name || 'Device');
+        const w = Math.max(38, Math.min(132, Math.ceil(estimateTextWidth(text, 4.9) + 11)));
+        const h = 12.5;
+        const cx = d.x + d.labelOffset.dx;
+        const cy = d.y + d.labelOffset.dy;
+        const dist = Math.hypot(d.labelOffset.dx, d.labelOffset.dy);
+        placedLabels.push({ x: cx - w / 2, y: cy - h / 2, w, h });
+        result.set(d.id, { cx, cy, w, h, needsLeader: dist > 22, isManual: true });
+      }
+
+      // Pass B: Auto-place remaining labels without overlapping any placed label
+      for (const d of ordered) {
+        if (result.has(d.id)) continue;
+        const text = String(d.name || 'Device');
+        const w = Math.max(38, Math.min(132, Math.ceil(estimateTextWidth(text, 4.9) + 11)));
+        const h = 12.5;
+        const hw = w / 2;
+        const hh = h / 2;
+
+        // Candidate centers (cx, cy) relative to device (d.x, d.y)
+        const candidates = [
+          { dx: 0, dy: 17 },
+          { dx: 0, dy: -17 },
+          { dx: hw + 13, dy: 0 },
+          { dx: -(hw + 13), dy: 0 },
+          { dx: hw + 10, dy: 16 },
+          { dx: -(hw + 10), dy: 16 },
+          { dx: hw + 10, dy: -16 },
+          { dx: -(hw + 10), dy: -16 }
+        ];
+
+        // Add expanding rings for dense clusters (e.g., 3-6 cameras stacked on one pillar)
+        for (let ring = 1; ring <= 6; ring++) {
+          const stepY = 17 + ring * 15;
+          const stepX = hw + 14 + (ring - 1) * 16;
+          candidates.push(
+            { dx: 0, dy: stepY },
+            { dx: 0, dy: -stepY },
+            { dx: stepX, dy: ring * 14 },
+            { dx: -stepX, dy: ring * 14 },
+            { dx: stepX, dy: -ring * 14 },
+            { dx: -stepX, dy: -ring * 14 },
+            { dx: stepX, dy: 0 },
+            { dx: -stepX, dy: 0 }
+          );
+        }
+
+        let best = null;
+        let bestScore = Infinity;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const cx = d.x + candidates[i].dx;
+          const cy = d.y + candidates[i].dy;
+          const box = { x: cx - hw, y: cy - hh, w, h };
+
+          // Strictly avoid overlapping any already-placed label
+          let hitsLabel = false;
+          for (let j = 0; j < placedLabels.length; j++) {
+            if (rectsOverlap(box, placedLabels[j], 2)) {
+              hitsLabel = true;
+              break;
+            }
+          }
+          if (hitsLabel) continue;
+
+          // Penalize overlapping other device icons, prefer closer positions
+          let iconPenalty = 0;
+          for (let k = 0; k < iconBoxes.length; k++) {
+            if (rectsOverlap(box, iconBoxes[k], 1)) iconPenalty += 80;
+          }
+          const dist = Math.hypot(candidates[i].dx, candidates[i].dy);
+          const score = dist + iconPenalty + i * 0.5;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { cx, cy, box, dist };
+            if (iconPenalty === 0 && i === 0) break; // Ideal default spot is completely clear
+          }
+        }
+
+        if (!best) {
+          // Extreme fallback: stack vertically below
+          const cx = d.x;
+          const cy = d.y + 17 + placedLabels.length * 14;
+          best = { cx, cy, box: { x: cx - hw, y: cy - hh, w, h }, dist: Math.abs(cy - d.y) };
+        }
+
+        placedLabels.push(best.box);
+        result.set(d.id, { cx: best.cx, cy: best.cy, w, h, needsLeader: best.dist > 22 });
+      }
+
+      return result;
     }
 
     function renderDevices() {
@@ -2620,61 +3760,107 @@
       const selColor = isDay ? '#8a6d46' : '#c9ae87';
       const outlineBg = isDay ? '#faf9f6' : '#141413';
 
-      layer.innerHTML = state.devices.map(d => {
+      // Pass 1: Compact device icons
+      const iconsHtml = state.devices.map(d => {
         const meta = DEVICE_META[d.type];
         const isSel = state.selectedId === d.id;
         const statusColor = d.status === 'online' ? '#2e7d5b' : d.status === 'maintenance' ? '#c49345' : '#c75650';
         const hasImages = Array.isArray(d.images) && d.images.length > 0;
 
         let shapeSvg = '';
+        let imgPos = { x: -11, y: -10 };
+        let hitR = 15;
+        let selR = 14;
+
         if (d.type === 'camera') {
+          const sc = getCameraScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-10 * sc).toFixed(1), y: +(-9.5 * sc).toFixed(1) };
+          const camBodyFill = isDay ? '#3f434a' : '#4b5058';
+          const camLensFill = isDay ? '#272a2f' : '#6b7280';
           shapeSvg = `
-            <g transform="rotate(${d.angle || 0})">
-              <rect x="-11" y="-8" width="18" height="16" rx="3" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.5" />
-              <polygon points="7,-5 14,-8 14,8 7,5" fill="${isDay ? '#294d59' : '#6b99a8'}" />
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <rect x="-7.5" y="-5" width="12" height="10" rx="2" fill="${camBodyFill}" stroke="${outlineBg}" stroke-width="1.2" />
+              <polygon points="4.5,-3.2 9.5,-5.4 9.5,5.4 4.5,3.2" fill="${camLensFill}" />
+              <circle cx="-5.2" cy="0" r="2.1" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.9" />
             </g>
           `;
         } else if (d.type === 'nvr') {
+          imgPos = { x: -12, y: -10 };
           shapeSvg = `
-            <rect x="-15" y="-11" width="30" height="22" rx="3" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.5" />
-            <line x1="-10" y1="-4" x2="10" y2="-4" stroke="#f5ead8" stroke-width="1.5" />
-            <line x1="-10" y1="2" x2="10" y2="2" stroke="#f5ead8" stroke-width="1.5" />
-            <circle cx="8" cy="7" r="1.5" fill="#7dd3a8" />
+            <g transform="rotate(${d.angle || 0})">
+              <rect x="-10" y="-7.5" width="20" height="15" rx="2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
+              <line x1="-6.5" y1="-2.5" x2="6.5" y2="-2.5" stroke="#f5ead8" stroke-width="1.2" />
+              <line x1="-6.5" y1="1.5" x2="6.5" y2="1.5" stroke="#f5ead8" stroke-width="1.2" />
+              <circle cx="5.5" cy="4.6" r="2.1" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.9" />
+            </g>
           `;
         } else if (d.type === 'switch') {
+          imgPos = { x: -12, y: -9.5 };
           shapeSvg = `
-            <rect x="-15" y="-10" width="30" height="20" rx="3" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.5" />
-            <rect x="-10" y="-4" width="4" height="4" fill="#d9efe9" />
-            <rect x="-4" y="-4" width="4" height="4" fill="#d9efe9" />
-            <rect x="2" y="-4" width="4" height="4" fill="#d9efe9" />
-            <rect x="8" y="-4" width="4" height="4" fill="#d9efe9" />
+            <g transform="rotate(${d.angle || 0})">
+              <rect x="-10" y="-6.5" width="20" height="13" rx="2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
+              <rect x="-6.8" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
+              <rect x="-2.8" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
+              <rect x="1.2" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
+              <rect x="5.2" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
+              <circle cx="0" cy="3.4" r="2.2" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.9" />
+            </g>
           `;
         }
 
         return `
           <g data-dev-id="${d.id}" transform="translate(${d.x}, ${d.y})" class="device-node">
-            <circle cx="0" cy="0" r="22" fill="transparent" />
-            ${isSel ? `<circle cx="0" cy="0" r="21" fill="none" stroke="${selColor}" stroke-width="2" stroke-dasharray="4,2" />` : ''}
+            <circle cx="0" cy="0" r="${hitR}" fill="transparent" />
+            ${isSel ? `<circle cx="0" cy="0" r="${selR}" fill="none" stroke="${selColor}" stroke-width="1.8" stroke-dasharray="3.5,2" />` : ''}
             ${shapeSvg}
-            <circle cx="11" cy="-11" r="3.8" fill="${statusColor}" stroke="${outlineBg}" stroke-width="1.4" />
-            ${hasImages ? `<rect x="-15" y="-15" width="7" height="7" rx="1.5" fill="${selColor}" stroke="${outlineBg}" stroke-width="1.2" />` : ''}
-            ${state.visibility.labels ? `
-              <g transform="translate(0, 22)">
-                <rect x="-42" y="-8" width="84" height="14" rx="2.5" fill="${isDay ? 'rgba(250,249,246,0.95)' : 'rgba(20,20,19,0.92)'}" stroke="${isDay ? '#d1cbbd' : '#33302b'}" stroke-width="0.8" />
-                <text x="0" y="2.2" text-anchor="middle" fill="${isDay ? '#1c1b18' : '#efece6'}" font-size="9.5" font-weight="600">${escapeHtml(d.name)}</text>
-              </g>
-            ` : ''}
+            ${hasImages ? `<rect x="${imgPos.x}" y="${imgPos.y}" width="5.2" height="5.2" rx="1" fill="${selColor}" stroke="${outlineBg}" stroke-width="1" />` : ''}
           </g>
         `;
       }).join('');
+
+      // Pass 2: Non-overlapping labels with automatic leader lines
+      let labelsHtml = '';
+      if (state.visibility.labels && state.devices.length > 0) {
+        const labelMap = computeNonOverlappingDeviceLabels(state.devices);
+        const labelBg = isDay ? 'rgba(250,249,246,0.95)' : 'rgba(20,20,19,0.92)';
+        const labelTextCol = isDay ? '#1c1b18' : '#efece6';
+        const leaderCol = isDay ? '#6e6a61' : '#9c968a';
+
+        labelsHtml = state.devices.map(d => {
+          const pos = labelMap.get(d.id);
+          if (!pos) return '';
+          const isSel = state.selectedId === d.id;
+          const borderCol = isSel ? selColor : (isDay ? '#c7c0b3' : '#3d3a34');
+          const leaderSvg = pos.needsLeader
+            ? `<line x1="${d.x}" y1="${d.y}" x2="${pos.cx}" y2="${pos.cy}" stroke="${isSel ? selColor : leaderCol}" stroke-width="0.9" stroke-dasharray="2.5,2" opacity="0.7" class="pointer-events-none" />`
+            : '';
+          return `
+            ${leaderSvg}
+            <g data-dev-id="${d.id}" data-dev-label-id="${d.id}" data-lbl-cx="${pos.cx}" data-lbl-cy="${pos.cy}" transform="translate(${pos.cx}, ${pos.cy})" class="device-node cursor-move">
+              <rect x="${-pos.w / 2}" y="${-pos.h / 2}" width="${pos.w}" height="${pos.h}" rx="2.5"
+                    fill="${labelBg}" stroke="${borderCol}" stroke-width="${isSel ? 1.2 : 0.75}" />
+              <text x="0" y="2.6" text-anchor="middle" fill="${labelTextCol}" font-size="8.2" font-weight="600">${escapeHtml(d.name)}</text>
+            </g>
+          `;
+        }).join('');
+      }
+
+      layer.innerHTML = iconsHtml + labelsHtml;
     }
 
-    // Touch-friendly handle helper (invisible 14px touch radius behind crisp 6px visual dot)
+    // Zoom-responsive touch-friendly handle helper (scales inversely with zoom so handles stay small & crisp when zoomed in)
     function svgTouchHandle(attrs, x, y, fill, stroke, cls = 'drag-handle', r = 6) {
+      const zoom = Math.max(0.35, state.viewport.scale || 1);
+      const inv = 1 / zoom;
+      const vr = +(r * inv).toFixed(2);
+      const tr = +(13 * inv).toFixed(2);
+      const sw = +(1.9 * inv).toFixed(2);
       return `
         <g>
-          <circle ${attrs} cx="${x}" cy="${y}" r="14" fill="transparent" class="${cls}" />
-          <circle ${attrs} cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.2" class="${cls}" />
+          <circle ${attrs} cx="${x}" cy="${y}" r="${tr}" fill="transparent" class="${cls}" />
+          <circle ${attrs} cx="${x}" cy="${y}" r="${vr}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" class="${cls}" />
         </g>
       `;
     }
@@ -2706,6 +3892,12 @@
           layer.innerHTML = svgTouchHandle('data-handle="zone_br"', br.x, br.y, '#ffffff', accent);
           return;
         }
+        if (st.type === 'pillar') {
+          const pw = st.width || st.size || 24;
+          const ph = st.height || st.size || 24;
+          layer.innerHTML = svgTouchHandle('data-handle="pillar_br"', st.x + pw / 2, st.y + ph / 2, '#ffffff', accent);
+          return;
+        }
         if (st.type === 'polygon') {
           let html = '';
           st.points.forEach((p, idx) => {
@@ -2730,10 +3922,10 @@
         for (let i = 0; i < pts.length - 1; i++) {
           const mx = (pts[i].x + pts[i + 1].x) / 2;
           const my = (pts[i].y + pts[i + 1].y) / 2;
-          html += svgTouchHandle(`data-add-wp-idx="${i}"`, mx, my, accent, '#ffffff', 'add-handle', 4.5);
+          html += svgTouchHandle(`data-add-wp-idx="${i}"`, mx, my, accent, '#ffffff', 'add-handle', 3.5);
         }
         (cable.waypoints || []).forEach((wp, idx) => {
-          html += svgTouchHandle(`data-wp-idx="${idx}"`, wp.x, wp.y, '#ffffff', '#a855f7', 'drag-handle', 6);
+          html += svgTouchHandle(`data-wp-idx="${idx}"`, wp.x, wp.y, '#ffffff', '#a855f7', 'drag-handle', 4.8);
         });
         layer.innerHTML = html;
         return;
@@ -2753,9 +3945,24 @@
         const allPts = [...pts, cursor];
         const ptsStr = allPts.map(p => `${p.x},${p.y}`).join(' ');
         const z = ZONE_STYLES[state.zoneStyle] || ZONE_STYLES.building;
+        const inv = 1 / Math.max(0.4, state.viewport.scale || 1);
+        const segLabels = allPts.slice(0, -1).map((p, i) => {
+          const next = allPts[i + 1];
+          const segLen = Math.hypot(next.x - p.x, next.y - p.y);
+          if (segLen < 8) return '';
+          const mx = (p.x + next.x) / 2;
+          const my = (p.y + next.y) / 2;
+          const txt = `${toMeters(segLen)} m.`;
+          const pw = Math.max(40, txt.length * 5.8 + 10);
+          return `
+            <rect x="${mx - pw / 2}" y="${my - 15}" width="${pw}" height="14" rx="2.5" fill="#1c1b18" stroke="${accent}" stroke-width="0.9" />
+            <text x="${mx}" y="${my - 5.5}" text-anchor="middle" fill="#faf9f6" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
+          `;
+        }).join('');
         layer.innerHTML = `
-          <polygon points="${ptsStr}" fill="${isDay ? z.fillDay : z.fillNight}" stroke="${accent}" stroke-width="2" stroke-dasharray="5,3" />
-          ${pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${i === 0 ? 7 : 4.5}" fill="${i === 0 ? '#2e7d5b' : '#ffffff'}" stroke="#141413" stroke-width="1.5" />`).join('')}
+          <polygon points="${ptsStr}" fill="${isDay ? z.fillDay : z.fillNight}" stroke="${accent}" stroke-width="${+(2 * inv).toFixed(2)}" stroke-dasharray="5,3" />
+          ${pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${+((i === 0 ? 6.5 : 4.2) * inv).toFixed(2)}" fill="${i === 0 ? '#2e7d5b' : '#ffffff'}" stroke="#141413" stroke-width="${+(1.4 * inv).toFixed(2)}" />`).join('')}
+          ${segLabels}
         `;
         return;
       }
@@ -2766,10 +3973,12 @@
         const pts = [{ x: startDev.x, y: startDev.y }, ...interaction.cableWaypoints];
         if (interaction.drawCurrent) pts.push(interaction.drawCurrent);
         const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
-        const style = CABLE_STYLES[state.cableType] || CABLE_STYLES.cat6;
+        const cabW = getCableWidth({ type: state.cableType });
+        const cabColor = getCableTypeColor(state.cableType);
         layer.innerHTML = `
-          <polyline points="${ptsStr}" fill="none" stroke="${style.color}" stroke-width="3" stroke-dasharray="6,4" />
-          ${interaction.cableWaypoints.map(wp => `<circle cx="${wp.x}" cy="${wp.y}" r="4.5" fill="#ffffff" stroke="${style.color}" stroke-width="2" />`).join('')}
+          <polyline points="${ptsStr}" fill="none" stroke="${cabColor}" stroke-width="${cabW}" stroke-dasharray="${state.cableIsMain ? '' : '6,4'}" />
+          ${state.cableIsMain ? `<polyline points="${ptsStr}" fill="none" stroke="#ffffff" stroke-width="${Math.max(0.6, +(cabW * 0.88).toFixed(2))}" stroke-dasharray="6,6" stroke-linecap="butt" />` : ''}
+          ${interaction.cableWaypoints.map(wp => `<circle cx="${wp.x}" cy="${wp.y}" r="3.5" fill="#ffffff" stroke="${cabColor}" stroke-width="1.6" />`).join('')}
         `;
         return;
       }
@@ -2806,7 +4015,8 @@
       const cams = state.devices.filter(d => d.type === 'camera').length;
       const nvrs = state.devices.filter(d => d.type === 'nvr').length;
       const sws = state.devices.filter(d => d.type === 'switch').length;
-      document.getElementById('stat-total-devices').textContent = `${state.devices.length} รายการ`;
+      const flName = getActiveFloor().name;
+      document.getElementById('stat-total-devices').textContent = `${flName} • ${state.devices.length} รายการ`;
       document.getElementById('stat-cam').textContent = cams;
       document.getElementById('stat-nvr').textContent = nvrs;
       document.getElementById('stat-sw').textContent = sws;
@@ -2823,6 +4033,9 @@
       const svg = document.getElementById('blueprint-svg');
       const wrapper = document.getElementById('canvas-wrapper');
 
+      let lastNudgeTime = 0;
+      svg.addEventListener('contextmenu', (e) => e.preventDefault());
+
       window.addEventListener('keydown', (e) => {
         const tag = document.activeElement?.tagName;
         const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -2836,10 +4049,56 @@
           e.preventDefault();
           deleteSelectedItem();
         }
+        if (!isTyping && state.selectedId && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : (state.snapGrid ? (state.gridStep || 5) : 1);
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          const now = Date.now();
+          if (state.selectedType === 'structure' && state.mode === 'structure') {
+            const st = state.structures.find(s => s.id === state.selectedId);
+            if (st) {
+              if (now - lastNudgeTime > 600) pushHistory();
+              lastNudgeTime = now;
+              if (st.type === 'wall' || st.type === 'dimension') {
+                st.x1 = +(st.x1 + dx).toFixed(2); st.y1 = +(st.y1 + dy).toFixed(2);
+                st.x2 = +(st.x2 + dx).toFixed(2); st.y2 = +(st.y2 + dy).toFixed(2);
+              } else if (st.type === 'polygon' && Array.isArray(st.points)) {
+                st.points = st.points.map(p => ({ x: +(p.x + dx).toFixed(2), y: +(p.y + dy).toFixed(2) }));
+              } else {
+                st.x = +(st.x + dx).toFixed(2); st.y = +(st.y + dy).toFixed(2);
+              }
+              renderStructure(); renderHandles(); scheduleAutoSave(false);
+            }
+          } else if (state.selectedType === 'device' && state.mode === 'devices') {
+            const dev = state.devices.find(d => d.id === state.selectedId);
+            if (dev) {
+              if (now - lastNudgeTime > 600) pushHistory();
+              lastNudgeTime = now;
+              dev.x = +(dev.x + dx).toFixed(2);
+              dev.y = +(dev.y + dy).toFixed(2);
+              renderDevices(); renderFOV(); renderCables(); renderHandles(); scheduleAutoSave(false);
+            }
+          }
+        }
       });
       window.addEventListener('keyup', (e) => { if (e.key === 'Shift') interaction.shiftPressed = false; });
+      window.addEventListener('blur', () => {
+        interaction.shiftPressed = false;
+        interaction.activePointers.clear();
+      });
 
       svg.addEventListener('dblclick', (e) => {
+        const lblGroup = e.target.closest('[data-dev-label-id]');
+        if (lblGroup && state.mode === 'devices') {
+          const dev = state.devices.find(d => d.id === lblGroup.getAttribute('data-dev-label-id'));
+          if (dev && dev.labelOffset) {
+            pushHistory();
+            dev.labelOffset = null;
+            renderDevices(); renderInspector(); scheduleAutoSave(true);
+            return;
+          }
+        }
         const polyIdxAttr = e.target.getAttribute('data-poly-idx');
         if (polyIdxAttr !== null && state.selectedType === 'structure') {
           const st = state.structures.find(s => s.id === state.selectedId);
@@ -2881,6 +4140,14 @@
           return;
         }
         if (interaction.activePointers.size > 2) return;
+        // Right-click hold to pan viewport cleanly without losing selection or active drawing
+        if (e.button === 2 && e.pointerType === 'mouse') {
+          e.preventDefault();
+          interaction.isPanning = true;
+          interaction.panStart = { x: e.clientX - state.viewport.x, y: e.clientY - state.viewport.y };
+          wrapper.classList.add('is-panning');
+          return;
+        }
         if (e.button !== 0 && e.pointerType === 'mouse') return;
 
         const worldPos = screenToWorld(e.clientX, e.clientY);
@@ -2949,10 +4216,15 @@
             } else if (interaction.cableStartDeviceId !== devId) {
               pushHistory();
               const newCab = {
-                id: 'cab-' + Date.now(),
+                id: genId('cab'),
                 fromId: interaction.cableStartDeviceId,
                 toId: devId,
                 type: state.cableType,
+                color: '',
+                width: null,
+                isMain: Boolean(state.cableIsMain),
+                fromPort: '',
+                toPort: '',
                 waypoints: [...interaction.cableWaypoints],
                 label: ''
               };
@@ -2966,6 +4238,7 @@
             const lastPt = interaction.cableWaypoints.length > 0
               ? interaction.cableWaypoints[interaction.cableWaypoints.length - 1]
               : state.devices.find(d => d.id === interaction.cableStartDeviceId);
+            if (!lastPt) { cancelActiveDrawing(); return; }
             const pt = applyOrtho(lastPt.x, lastPt.y, snapped.x, snapped.y);
             interaction.cableWaypoints.push(pt);
             updateBanner(); renderLivePreview();
@@ -2980,7 +4253,7 @@
           const count = state.devices.filter(d => d.type === devType).length + 1;
           const prefix = devType === 'camera' ? 'CAM' : devType === 'nvr' ? 'NVR' : 'SW';
           const newDev = {
-            id: 'dev-' + Date.now(),
+            id: genId('dev'),
             type: devType,
             name: `${prefix}-${String(count).padStart(2, '0')}`,
             ip: `192.168.10.${100 + state.devices.length + 1}`,
@@ -3002,7 +4275,8 @@
           if (state.tool === 'zone' && state.zoneMode === 'polygon') {
             if (interaction.polyPoints.length >= 3) {
               const first = interaction.polyPoints[0];
-              if (Math.hypot(snapped.x - first.x, snapped.y - first.y) <= 16) {
+              const closeR = Math.max(4, 14 / Math.max(0.4, state.viewport.scale || 1));
+              if (Math.hypot(snapped.x - first.x, snapped.y - first.y) <= closeR) {
                 finishPolygonCreation();
                 return;
               }
@@ -3040,7 +4314,7 @@
           if (state.tool === 'pillar') {
             pushHistory();
             const pCount = state.structures.filter(s => s.type === 'pillar').length + 1;
-            const newP = { id: 'st-' + Date.now(), type: 'pillar', x: snapped.x, y: snapped.y, size: 12, label: `P${pCount}` };
+            const newP = { id: genId('st'), type: 'pillar', x: snapped.x, y: snapped.y, width: 24, height: 24, size: 24, shape: 'rect', label: `P${pCount}` };
             state.structures.push(newP);
             selectItem(newP.id, 'structure'); renderAll(); scheduleAutoSave(true);
             return;
@@ -3061,6 +4335,22 @@
         }
 
         // 5. Selection & Dragging (Lazy history push only when moved!)
+        const devLabelGroup = e.target.closest('[data-dev-label-id]');
+        if (devLabelGroup) {
+          const devId = devLabelGroup.getAttribute('data-dev-label-id');
+          selectItem(devId, 'device');
+          if (state.mode === 'devices' && state.tool === 'select') {
+            const dev = state.devices.find(d => d.id === devId);
+            const curCx = parseFloat(devLabelGroup.getAttribute('data-lbl-cx')) || dev.x;
+            const curCy = parseFloat(devLabelGroup.getAttribute('data-lbl-cy')) || (dev.y + 17);
+            interaction.isDraggingItem = true;
+            interaction.dragHasMoved = false;
+            interaction.dragTarget = { type: 'deviceLabel', item: dev, startClient: { x: e.clientX, y: e.clientY } };
+            interaction.dragOffset = { x: worldPos.x - curCx, y: worldPos.y - curCy };
+          }
+          return;
+        }
+
         if (devGroup) {
           const devId = devGroup.getAttribute('data-dev-id');
           selectItem(devId, 'device');
@@ -3105,7 +4395,13 @@
         wrapper.classList.add('is-panning');
       });
 
-      svg.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointermove', (e) => {
+        const isActiveGesture = interaction.isPanning || interaction.isDraggingItem || interaction.isDraggingHandle || interaction.isDrawing || interaction.activePointers.size >= 2;
+        const isLiveToolHover = (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0) ||
+                                (state.tool === 'add_cable' && interaction.cableStartDeviceId);
+        if (!isActiveGesture && !isLiveToolHover) return;
+        if (!isActiveGesture && !svg.contains(e.target)) return;
+
         if (interaction.activePointers.has(e.pointerId)) {
           interaction.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
@@ -3116,7 +4412,7 @@
           const curMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
           const svgRect = svg.getBoundingClientRect();
 
-          const newScale = Math.min(3.5, Math.max(0.3, interaction.pinchStartScale * (curDist / interaction.pinchStartDist)));
+          const newScale = Math.min(10.0, Math.max(0.25, interaction.pinchStartScale * (curDist / interaction.pinchStartDist)));
           const worldMidX = (interaction.pinchMidClient.x - svgRect.left - state.viewport.x) / state.viewport.scale;
           const worldMidY = (interaction.pinchMidClient.y - svgRect.top - state.viewport.y) / state.viewport.scale;
 
@@ -3151,7 +4447,8 @@
               const dy = snapped.y - st.y;
               st.length = Math.max(10, Math.round(Math.hypot(dx, dy)));
               const rawDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-              st.angle = (Math.round(rawDeg / 15) * 15 + 360) % 360;
+              const degStep = (interaction.shiftPressed || state.orthoMode) ? 15 : 1;
+              st.angle = (Math.round(rawDeg / degStep) * degStep + 360) % 360;
             } else if (st.type === 'zone' && h.handleType === 'zone_br') {
               st.width = Math.max(10, snapped.x - st.x);
               st.height = Math.max(10, snapped.y - st.y);
@@ -3159,6 +4456,18 @@
               const loc = worldToRotatedLocal(st.x, st.y, snapped.x, snapped.y, st.angle || 0);
               st.width = Math.max(15, snapVal(loc.x));
               st.height = Math.max(20, snapVal(loc.y));
+            } else if (st.type === 'pillar' && h.handleType === 'pillar_br') {
+              const step = state.snapGrid ? 2 : 1;
+              let newW = Math.max(6, Math.round((Math.abs(worldPos.x - st.x) * 2) / step) * step);
+              let newH = Math.max(6, Math.round((Math.abs(worldPos.y - st.y) * 2) / step) * step);
+              if (interaction.shiftPressed || state.orthoMode) {
+                const side = Math.max(newW, newH);
+                newW = side;
+                newH = side;
+              }
+              st.width = newW;
+              st.height = newH;
+              st.size = Math.round((newW + newH) / 2);
             } else if (st.type === 'polygon' && h.polyIdx !== null) {
               st.points[h.polyIdx] = { x: snapped.x, y: snapped.y };
             }
@@ -3185,6 +4494,7 @@
           const lastPt = interaction.cableWaypoints.length > 0
             ? interaction.cableWaypoints[interaction.cableWaypoints.length - 1]
             : state.devices.find(d => d.id === interaction.cableStartDeviceId);
+          if (!lastPt) { cancelActiveDrawing(); return; }
           interaction.drawCurrent = applyOrtho(lastPt.x, lastPt.y, snapped.x, snapped.y);
           renderLivePreview();
           return;
@@ -3210,6 +4520,16 @@
             dev.x = snapVal(worldPos.x - interaction.dragOffset.x);
             dev.y = snapVal(worldPos.y - interaction.dragOffset.y);
             renderDevices(); renderFOV(); renderCables(); renderHandles();
+            scheduleAutoSave(false);
+          } else if (interaction.dragTarget.type === 'deviceLabel') {
+            const dev = interaction.dragTarget.item;
+            const targetCx = +(worldPos.x - interaction.dragOffset.x).toFixed(1);
+            const targetCy = +(worldPos.y - interaction.dragOffset.y).toFixed(1);
+            dev.labelOffset = {
+              dx: +(targetCx - dev.x).toFixed(1),
+              dy: +(targetCy - dev.y).toFixed(1)
+            };
+            renderDevices();
             scheduleAutoSave(false);
           } else if (interaction.dragTarget.type === 'structure') {
             const { item, startWorld, orig } = interaction.dragTarget;
@@ -3259,10 +4579,15 @@
         }
         if (interaction.isDraggingItem) {
           const moved = interaction.dragHasMoved;
+          const wasLabel = interaction.dragTarget && interaction.dragTarget.type === 'deviceLabel';
           interaction.isDraggingItem = false;
           interaction.dragTarget = null;
           interaction.dragHasMoved = false;
-          if (moved) { updateStats(); scheduleAutoSave(true); }
+          if (moved) {
+            if (wasLabel) renderInspector();
+            updateStats();
+            scheduleAutoSave(true);
+          }
         }
         if (interaction.isDrawing && interaction.drawStart && interaction.drawCurrent) {
           const p1 = interaction.drawStart;
@@ -3272,16 +4597,18 @@
           if (dist >= 10) {
             pushHistory();
             if (state.tool === 'wall') {
-              const newW = { id: 'st-' + Date.now(), type: 'wall', wallStyle: state.wallStyle, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
+              const newW = { id: genId('st'), type: 'wall', wallStyle: state.wallStyle, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
               state.structures.push(newW);
               selectItem(newW.id, 'structure');
             } else if (state.tool === 'dimension') {
-              const newDim = { id: 'st-' + Date.now(), type: 'dimension', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
+              state.visibility.dimensions = true;
+              const newDim = { id: genId('st'), type: 'dimension', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
               state.structures.push(newDim);
               selectItem(newDim.id, 'structure');
             } else if (state.tool === 'zone') {
+              if (state.zoneStyle === 'restricted') state.visibility.restricted = true;
               const newZ = {
-                id: 'st-' + Date.now(), type: 'zone', zoneStyle: state.zoneStyle,
+                id: genId('st'), type: 'zone', zoneStyle: state.zoneStyle,
                 x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
                 width: Math.abs(p2.x - p1.x), height: Math.abs(p2.y - p1.y),
                 label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : 'พื้นที่ใหม่'
@@ -3290,7 +4617,7 @@
               selectItem(newZ.id, 'structure');
             } else if (state.tool === 'stairs') {
               const newStair = {
-                id: 'st-' + Date.now(), type: 'stairs',
+                id: genId('st'), type: 'stairs',
                 x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
                 width: Math.max(20, Math.abs(p2.x - p1.x)), height: Math.max(30, Math.abs(p2.y - p1.y)),
                 angle: 0, steps: 8, label: 'บันได'
@@ -3337,7 +4664,7 @@
     function zoomAt(factor, clientX, clientY) {
       const svg = document.getElementById('blueprint-svg');
       const rect = svg.getBoundingClientRect();
-      const newScale = Math.min(3.5, Math.max(0.3, state.viewport.scale * factor));
+      const newScale = Math.min(10.0, Math.max(0.25, state.viewport.scale * factor));
       const actualFactor = newScale / state.viewport.scale;
       state.viewport.x = (clientX - rect.left) - ((clientX - rect.left) - state.viewport.x) * actualFactor;
       state.viewport.y = (clientY - rect.top) - ((clientY - rect.top) - state.viewport.y) * actualFactor;
@@ -3362,7 +4689,412 @@
     }
 
     // =========================================================================
-    // 10. INITIALIZATION & EXPORT / IMPORT (IPAD SAFARI SAFE)
+    // 10. HIGH-RESOLUTION IMAGE EXPORTER (VECTOR SVG & ULTRA-HD PNG)
+    // =========================================================================
+    function computeFloorBounds(fl) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const expand = (x, y, pad = 0) => {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (x - pad < minX) minX = x - pad;
+        if (y - pad < minY) minY = y - pad;
+        if (x + pad > maxX) maxX = x + pad;
+        if (y + pad > maxY) maxY = y + pad;
+      };
+
+      if (fl.bgImage && fl.bgImage.dataUrl && state.visibility.bgImage) {
+        expand(fl.bgImage.x, fl.bgImage.y);
+        expand(fl.bgImage.x + fl.bgImage.width, fl.bgImage.y + fl.bgImage.height);
+      }
+
+      (fl.structures || []).forEach(st => {
+        if (st.zoneStyle === 'restricted' && !state.visibility.restricted) return;
+        if (st.type === 'dimension' && !state.visibility.dimensions) return;
+        if (st.type === 'zone') {
+          expand(st.x, st.y);
+          expand(st.x + (st.width || 0), st.y + (st.height || 0));
+        } else if (st.type === 'polygon' && Array.isArray(st.points)) {
+          st.points.forEach(p => expand(p.x, p.y));
+        } else if (st.type === 'wall' || st.type === 'dimension') {
+          expand(st.x1, st.y1, 16);
+          expand(st.x2, st.y2, 16);
+        } else if (st.type === 'door' || st.type === 'sliding_door' || st.type === 'window') {
+          const len = st.length || 40;
+          const ep = getEndpoint(st.x, st.y, len, st.angle || 0);
+          expand(st.x, st.y, 24);
+          expand(ep.x, ep.y, 24);
+        } else if (st.type === 'stairs') {
+          const w = st.width || 30, h = st.height || 60;
+          const corners = [
+            { x: st.x, y: st.y },
+            rotateLocalToWorld(st.x, st.y, w, 0, st.angle || 0),
+            rotateLocalToWorld(st.x, st.y, 0, h, st.angle || 0),
+            rotateLocalToWorld(st.x, st.y, w, h, st.angle || 0)
+          ];
+          corners.forEach(c => expand(c.x, c.y, 16));
+        } else if (st.type === 'pillar') {
+          const hw = (st.width || st.size || 24) / 2;
+          const hh = (st.height || st.size || 24) / 2;
+          expand(st.x - hw, st.y - hh, 14);
+          expand(st.x + hw, st.y + hh, 14);
+        } else if (st.type === 'text') {
+          expand(st.x, st.y, 60);
+        }
+      });
+
+      (fl.devices || []).forEach(d => {
+        expand(d.x, d.y, 75);
+        if (d.type === 'camera' && state.visibility.fov && d.status !== 'offline') {
+          const fov = Math.max(5, Math.min(359, Number.isFinite(d.fov) ? d.fov : 75));
+          const ang = Number.isFinite(d.angle) ? d.angle : 0;
+          const r = 115;
+          [ang - fov / 2, ang, ang + fov / 2].forEach(a => {
+            const rad = (a * Math.PI) / 180;
+            expand(d.x + r * Math.cos(rad), d.y + r * Math.sin(rad), 10);
+          });
+        }
+      });
+
+      (fl.cables || []).forEach(c => {
+        (c.waypoints || []).forEach(w => expand(w.x, w.y, 25));
+      });
+
+      if (!Number.isFinite(minX)) {
+        return { minX: 0, minY: 0, width: 800, height: 500 };
+      }
+      const pad = 45;
+      minX = Math.floor((minX - pad) / 10) * 10;
+      minY = Math.floor((minY - pad) / 10) * 10;
+      maxX = Math.ceil((maxX + pad) / 10) * 10;
+      maxY = Math.ceil((maxY + pad) / 10) * 10;
+      return {
+        minX,
+        minY,
+        width: Math.max(360, maxX - minX),
+        height: Math.max(240, maxY - minY)
+      };
+    }
+
+    function buildStandaloneExportSvg({ scope = 'current', showGrid = true, showHeader = true } = {}) {
+      syncActiveFloorFromState();
+      const origFloorId = state.activeFloorId;
+      const origSelId = state.selectedId;
+      const origSelType = state.selectedType;
+
+      // Clear selection temporarily so no selection ring / handle appears in exported image
+      state.selectedId = null;
+      state.selectedType = null;
+
+      let targetFloors = [];
+      if (scope === 'all') {
+        targetFloors = state.floors.filter(f =>
+          (f.structures && f.structures.length > 0) ||
+          (f.devices && f.devices.length > 0) ||
+          (f.cables && f.cables.length > 0) ||
+          (f.bgImage && f.bgImage.dataUrl)
+        );
+        if (!targetFloors.length) targetFloors = [getActiveFloor()];
+      } else {
+        targetFloors = [getActiveFloor()];
+      }
+
+      const isDay = state.theme === 'day';
+      const bgCanvas = isDay ? '#e5e1d8' : '#0e0e0d';
+      const panelBg = isDay ? '#ffffff' : '#1f1e1c';
+      const borderCol = isDay ? '#c7c0b3' : '#3d3a34';
+      const textMain = isDay ? '#1c1b18' : '#efece6';
+      const textSub = isDay ? '#4a4740' : '#c7c2b7';
+      const accentCol = isDay ? '#8a6d46' : '#c9ae87';
+      const gridStroke = isDay ? '#8f897c' : '#3d3a34';
+      const gridSmallOp = isDay ? '0.36' : '0.38';
+      const gridLargeOp = isDay ? '0.74' : '0.75';
+
+      const capturedFloors = [];
+      try {
+        for (const fl of targetFloors) {
+          applyActiveFloorToState(fl.id);
+          renderBgImage();
+          renderStructure();
+          renderCables();
+          renderFOV();
+          renderDevices();
+
+          const bounds = computeFloorBounds(fl);
+          const cams = state.devices.filter(d => d.type === 'camera').length;
+          const nvrs = state.devices.filter(d => d.type === 'nvr').length;
+          const sws = state.devices.filter(d => d.type === 'switch').length;
+          let cableM = 0;
+          state.cables.forEach(c => { cableM += calcCableLengthMeters(c); });
+
+          const rawBgHtml = document.getElementById('layer-bg-image').innerHTML
+            .replace(/<image([^>]*?)\shref="([^"]+)"/g, '<image$1 href="$2" xlink:href="$2"');
+
+          capturedFloors.push({
+            id: fl.id,
+            name: fl.name,
+            bounds,
+            statsText: `กล้อง ${cams} • NVR ${nvrs} • Switch ${sws} • สายรวม ${cableM.toFixed(1)} m.`,
+            layersHtml:
+              `<g>${rawBgHtml}</g>` +
+              `<g>${document.getElementById('layer-structure').innerHTML}</g>` +
+              `<g>${document.getElementById('layer-cables').innerHTML}</g>` +
+              `<g>${document.getElementById('layer-fov').innerHTML}</g>` +
+              `<g>${document.getElementById('layer-devices').innerHTML}</g>`
+          });
+        }
+      } finally {
+        applyActiveFloorToState(origFloorId);
+        state.selectedId = origSelId;
+        state.selectedType = origSelType;
+        renderAll();
+      }
+
+      const outerPad = 24;
+      const floorGap = 28;
+      const headerH = showHeader ? 42 : 0;
+      const footerH = (showHeader && state.visibility.cables) ? 38 : 0;
+      const maxFloorW = Math.max(680, ...capturedFloors.map(f => f.bounds.width));
+      const totalW = maxFloorW + outerPad * 2;
+
+      let cursorY = outerPad;
+      const sectionsSvg = capturedFloors.map((cf, idx) => {
+        const secY = cursorY;
+        const bodyY = secY + headerH;
+        const bodyH = cf.bounds.height;
+        const offsetX = outerPad + (maxFloorW - cf.bounds.width) / 2 - cf.bounds.minX;
+        const offsetY = bodyY - cf.bounds.minY;
+        const clipId = `clip-fl-${idx}`;
+        cursorY += headerH + bodyH + (idx < capturedFloors.length - 1 ? floorGap : 0);
+
+        const headerSvg = showHeader ? `
+          <rect x="${outerPad}" y="${secY}" width="${maxFloorW}" height="${headerH}" rx="4" fill="${panelBg}" stroke="${borderCol}" stroke-width="1" />
+          <text x="${outerPad + 14}" y="${secY + 26}" fill="${textMain}" font-size="14" font-weight="700">SENTINEL CAD — ${escapeHtml(cf.name)}</text>
+          <text x="${outerPad + maxFloorW - 14}" y="${secY + 25}" text-anchor="end" fill="${textSub}" font-size="11" font-weight="500">${escapeHtml(cf.statsText)} • 1 ช่อง = 1 m.</text>
+        ` : '';
+
+        return `
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${outerPad}" y="${bodyY}" width="${maxFloorW}" height="${bodyH}" />
+            </clipPath>
+          </defs>
+          ${headerSvg}
+          <rect x="${outerPad}" y="${bodyY}" width="${maxFloorW}" height="${bodyH}" fill="${bgCanvas}" stroke="${borderCol}" stroke-width="1" />
+          <g clip-path="url(#${clipId})">
+            <g transform="translate(${offsetX}, ${offsetY})">
+              ${showGrid ? `<rect x="${cf.bounds.minX - 200}" y="${cf.bounds.minY - 200}" width="${cf.bounds.width + 400}" height="${cf.bounds.height + 400}" fill="url(#export-grid-large)" />` : ''}
+              ${cf.layersHtml}
+            </g>
+          </g>
+        `;
+      }).join('');
+
+      let footerSvg = '';
+      if (footerH > 0) {
+        const fy = cursorY + 14;
+        let lx = outerPad + 16;
+        const legendEntries = Object.entries(CABLE_STYLES).map(([k, v]) => {
+          const col = getCableTypeColor(k);
+          const item = `
+            <line x1="${lx}" y1="${fy + 19}" x2="${lx + 18}" y2="${fy + 19}" stroke="${col}" stroke-width="2.2" ${v.dash ? `stroke-dasharray="${v.dash}"` : ''} stroke-linecap="round" />
+            <text x="${lx + 24}" y="${fy + 23}" fill="${textSub}" font-size="11" font-weight="600">${escapeHtml(v.shortLabel)}</text>
+          `;
+          lx += 82;
+          return item;
+        }).join('') + `
+          <line x1="${lx}" y1="${fy + 19}" x2="${lx + 18}" y2="${fy + 19}" stroke="${getCableTypeColor('cat6')}" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="${lx}" y1="${fy + 19}" x2="${lx + 18}" y2="${fy + 19}" stroke="#ffffff" stroke-width="2" stroke-dasharray="4,4" stroke-linecap="butt" />
+          <text x="${lx + 24}" y="${fy + 23}" fill="${textSub}" font-size="11" font-weight="600">Main</text>
+        `;
+        const dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        footerSvg = `
+          <rect x="${outerPad}" y="${fy}" width="${maxFloorW}" height="${footerH}" rx="4" fill="${panelBg}" stroke="${borderCol}" stroke-width="1" />
+          ${legendEntries}
+          <text x="${outerPad + maxFloorW - 14}" y="${fy + 23}" text-anchor="end" fill="${accentCol}" font-size="10.5" font-weight="600">วันที่ส่งออก: ${escapeHtml(dateStr)}</text>
+        `;
+        cursorY = fy + footerH;
+      }
+
+      const totalH = cursorY + outerPad;
+      const svgString = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans Thai", "Tahoma", "Noto Sans Thai", sans-serif; }
+    </style>
+    <pattern id="export-grid-small" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 L 0 0 0 10" fill="none" stroke="${gridStroke}" stroke-opacity="${gridSmallOp}" stroke-width="0.6" />
+    </pattern>
+    <pattern id="export-grid-large" width="50" height="50" patternUnits="userSpaceOnUse">
+      <rect width="50" height="50" fill="url(#export-grid-small)" />
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="${gridStroke}" stroke-opacity="${gridLargeOp}" stroke-width="1.15" />
+    </pattern>
+    <pattern id="hatch-restricted" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="rgba(181, 64, 58, 0.09)" />
+      <path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="#b5403a" stroke-width="1.35" stroke-linecap="round" />
+    </pattern>
+    <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="${totalW}" height="${totalH}" fill="${bgCanvas}" />
+  ${sectionsSvg}
+  ${footerSvg}
+</svg>`;
+
+      return { svgString, width: totalW, height: totalH, floorCount: capturedFloors.length };
+    }
+
+    function triggerFileDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    async function exportFloorImage({ format = 'png', scope = 'current', showGrid = true, showHeader = true, fileName = 'sentinel_cad' }) {
+      const { svgString, width, height, floorCount } = buildStandaloneExportSvg({ scope, showGrid, showHeader });
+      const cleanName = String(fileName || 'sentinel_cad')
+        .trim()
+        .replace(/\.(png|svg)$/i, '')
+        .replace(/[\\/:*?"<>|]/g, '_') || 'sentinel_cad';
+
+      if (format === 'svg') {
+        const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        triggerFileDownload(blob, `${cleanName}.svg`);
+        showModal({
+          title: 'ส่งออกภาพเวกเตอร์ SVG เรียบร้อย',
+          desc: `บันทึกไฟล์ "${cleanName}.svg" (${floorCount} ชั้น) — ซูมได้ไม่จำกัดโดยความละเอียดไม่ตก เปิดดูได้ผ่านเว็บเบราว์เซอร์ทุกอุปกรณ์`,
+          showCancel: false
+        });
+        return;
+      }
+
+      // Ultra-HD PNG export (up to 4x scale, safely clamped to <= 4800px & <= 16MP for iPad/iOS Safari)
+      const maxSide = 4800;
+      const maxPixels = 16000000;
+      let scale = 4;
+      if (Math.max(width, height) * scale > maxSide) {
+        scale = maxSide / Math.max(width, height);
+      }
+      if (width * height * scale * scale > maxPixels) {
+        scale = Math.sqrt(maxPixels / (width * height));
+      }
+      scale = Math.max(0.5, scale);
+      const outW = Math.max(1, Math.floor(width * scale));
+      const outH = Math.max(1, Math.floor(height * scale));
+
+      return new Promise((resolve) => {
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const svgUrl = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, outW, outH);
+            URL.revokeObjectURL(svgUrl);
+
+            canvas.toBlob((pngBlob) => {
+              if (!pngBlob) {
+                showModal({ title: 'สร้างภาพ PNG ไม่สำเร็จ', desc: 'แนะนำให้ลองส่งออกเป็นรูปแบบ SVG เวกเตอร์แทน', showCancel: false });
+                return resolve();
+              }
+              triggerFileDownload(pngBlob, `${cleanName}.png`);
+              showModal({
+                title: 'ส่งออกภาพ PNG Ultra-HD เรียบร้อย',
+                desc: `บันทึกไฟล์ "${cleanName}.png" ขนาด ${outW} × ${outH} px (${floorCount} ชั้น) — เปิดดูได้ทุกอุปกรณ์และซูมดูรายละเอียดได้คมชัด`,
+                showCancel: false
+              });
+              resolve();
+            }, 'image/png');
+          } catch (err) {
+            URL.revokeObjectURL(svgUrl);
+            showModal({ title: 'สร้างภาพ PNG ไม่สำเร็จ', desc: err.message || 'แนะนำให้ลองส่งออกเป็น SVG เวกเตอร์แทน', showCancel: false });
+            resolve();
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(svgUrl);
+          showModal({ title: 'ไม่สามารถแปลงภาพได้', desc: 'กรุณาลองส่งออกเป็น SVG เวกเตอร์แทน', showCancel: false });
+          resolve();
+        };
+        img.src = svgUrl;
+      });
+    }
+
+    function openExportImageModal() {
+      const modal = document.getElementById('export-image-modal');
+      const fnInput = document.getElementById('exp-img-filename');
+      const extSpan = document.getElementById('exp-img-ext');
+      const gridChk = document.getElementById('exp-img-grid');
+      const headChk = document.getElementById('exp-img-header');
+
+      let selectedFmt = 'png';
+      let selectedScope = 'current';
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const updateDefaultName = () => {
+        const base = state.lastFileName || 'sentinel_cad';
+        const suffix = selectedScope === 'all' ? 'all_floors' : getActiveFloor().name.replace(/\s+/g, '');
+        fnInput.value = `${base}_${suffix}_${dateStr}`;
+      };
+      const syncButtons = () => {
+        modal.querySelectorAll('.exp-img-fmt-btn').forEach(btn => {
+          const active = btn.dataset.imgFmt === selectedFmt;
+          btn.className = `exp-img-fmt-btn text-left p-2.5 rounded-md border transition ${active ? 'cad-tool-active' : 'cad-tool-idle'}`;
+        });
+        modal.querySelectorAll('.exp-img-scope-btn').forEach(btn => {
+          const active = btn.dataset.imgScope === selectedScope;
+          btn.className = `exp-img-scope-btn py-1.5 rounded font-medium ${active ? 'cad-sub-active' : 'cad-sub-idle'}`;
+        });
+        extSpan.textContent = selectedFmt === 'svg' ? '.svg' : '.png';
+      };
+
+      updateDefaultName();
+      syncButtons();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      modal.querySelectorAll('.exp-img-fmt-btn').forEach(btn => {
+        btn.onclick = () => { selectedFmt = btn.dataset.imgFmt; syncButtons(); };
+      });
+      modal.querySelectorAll('.exp-img-scope-btn').forEach(btn => {
+        btn.onclick = () => { selectedScope = btn.dataset.imgScope; syncButtons(); updateDefaultName(); };
+      });
+      document.getElementById('btn-close-export-img').onclick = closeModal;
+      document.getElementById('btn-cancel-export-img').onclick = closeModal;
+      document.getElementById('btn-confirm-export-img').onclick = async () => {
+        const opts = {
+          format: selectedFmt,
+          scope: selectedScope,
+          showGrid: gridChk.checked,
+          showHeader: headChk.checked,
+          fileName: fnInput.value
+        };
+        closeModal();
+        await exportFloorImage(opts);
+      };
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION & EXPORT / IMPORT (IPAD SAFARI SAFE)
     // =========================================================================
     async function initApp() {
       document.querySelectorAll('.mode-tab').forEach(btn => {
@@ -3398,17 +5130,26 @@
         state.snapGrid = !state.snapGrid;
         e.currentTarget.className = `px-2 h-8 rounded border text-xs flex items-center gap-1 ${state.snapGrid ? 'cad-tool-active' : 'border-transparent text-dim hover:text-main'}`;
       };
+      const gridStepSel = document.getElementById('select-grid-step');
+      if (gridStepSel) {
+        gridStepSel.onchange = (e) => {
+          state.gridStep = parseFloat(e.target.value) || 5;
+          scheduleAutoSave(false);
+        };
+      }
       document.getElementById('btn-toggle-ortho').onclick = (e) => {
         state.orthoMode = !state.orthoMode;
         e.currentTarget.className = `px-2 h-8 rounded border text-xs flex items-center gap-1 ${state.orthoMode ? 'cad-tool-active' : 'border-transparent text-dim hover:text-main'}`;
       };
+
+      document.getElementById('btn-export-image').onclick = openExportImageModal;
 
       // iPad Safari Safe JSON Export with Custom Filename
       document.getElementById('btn-export').onclick = () => {
         const defaultName = state.lastFileName || `sentinel_cad_${new Date().toISOString().slice(0, 10)}`;
         showModal({
           title: 'ตั้งชื่อไฟล์สำหรับส่งออก',
-          desc: 'ระบุชื่อไฟล์ที่ต้องการบันทึก (รวมโครงสร้าง อุปกรณ์ สาย LAN และรูปภาพทั้งหมด)',
+          desc: 'ระบุชื่อไฟล์ที่ต้องการบันทึก (รวมทุกชั้น โครงสร้าง อุปกรณ์ สาย LAN และรูปภาพทั้งหมด)',
           inputValue: defaultName,
           inputLabel: 'ชื่อไฟล์',
           inputSuffix: '.json',
@@ -3423,21 +5164,15 @@
             await flushSaveToDB(true);
             const payload = buildPersistPayload();
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${cleanName}.json`;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-            }, 1500);
+            triggerFileDownload(blob, `${cleanName}.json`);
 
-            const imgCount = state.devices.reduce((acc, d) => acc + (Array.isArray(d.images) ? d.images.length : 0), 0);
+            const totSt = state.floors.reduce((a, f) => a + f.structures.length, 0);
+            const totDev = state.floors.reduce((a, f) => a + f.devices.length, 0);
+            const totCab = state.floors.reduce((a, f) => a + f.cables.length, 0);
+            const imgCount = state.floors.reduce((a, f) => a + f.devices.reduce((acc, d) => acc + (Array.isArray(d.images) ? d.images.length : 0), 0), 0);
             showModal({
               title: 'ส่งออกไฟล์เรียบร้อย',
-              desc: `บันทึกไฟล์ "${cleanName}.json" ครบถ้วน: โครงสร้าง ${state.structures.length} รายการ • อุปกรณ์ ${state.devices.length} ตัว • สาย LAN ${state.cables.length} เส้น • รูปภาพ ${imgCount} รูป`,
+              desc: `บันทึกไฟล์ "${cleanName}.json" ครบถ้วน (${state.floors.length} ชั้น): โครงสร้าง ${totSt} รายการ • อุปกรณ์ ${totDev} ตัว • สาย LAN ${totCab} เส้น • รูปภาพ ${imgCount} รูป`,
               showCancel: false
             });
           }
@@ -3453,28 +5188,38 @@
         reader.onload = async (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (!Array.isArray(parsed.structures) || !Array.isArray(parsed.devices) || !Array.isArray(parsed.cables)) {
+            const hasFloors = Array.isArray(parsed.floors) && parsed.floors.length > 0;
+            const hasLegacy = Array.isArray(parsed.structures) && Array.isArray(parsed.devices) && Array.isArray(parsed.cables);
+            if (!hasFloors && !hasLegacy) {
               throw new Error('รูปแบบโครงสร้างไฟล์ไม่ถูกต้อง');
             }
             await flushSaveToDB(true);
             pushHistory();
             const clean = sanitizeLoadedPayload(parsed);
-            state.structures = clean.structures;
-            state.devices = clean.devices;
-            state.cables = clean.cables;
+            state.floors = clean.floors;
+            state.cableColors = clean.cableColors || {};
+            if (Number.isFinite(parsed.cableWidthScale) && parsed.cableWidthScale > 0) state.cableWidthScale = parsed.cableWidthScale;
+            if (Number.isFinite(parsed.defaultCameraScale) && parsed.defaultCameraScale > 0) state.defaultCameraScale = parsed.defaultCameraScale;
+            if (Number.isFinite(parsed.gridStep) && parsed.gridStep > 0) {
+              state.gridStep = parsed.gridStep;
+              if (gridStepSel) gridStepSel.value = String(state.gridStep);
+            }
             state.lastFileName = importedBaseName;
-            if (parsed.bgImage) state.bgImage = { ...state.bgImage, ...parsed.bgImage };
             if (parsed.visibility) state.visibility = { ...state.visibility, ...parsed.visibility };
+            applyActiveFloorToState(clean.activeFloorId);
             clearSelection();
             resetView();
             renderLeftPanel();
             renderAll();
             await flushSaveToDB(true);
 
-            const imgCount = state.devices.reduce((acc, d) => acc + d.images.length, 0);
+            const totSt = state.floors.reduce((a, f) => a + f.structures.length, 0);
+            const totDev = state.floors.reduce((a, f) => a + f.devices.length, 0);
+            const totCab = state.floors.reduce((a, f) => a + f.cables.length, 0);
+            const imgCount = state.floors.reduce((a, f) => a + f.devices.reduce((acc, d) => acc + d.images.length, 0), 0);
             showModal({
               title: 'เปิดไฟล์สำเร็จ',
-              desc: `นำเข้าโครงสร้าง ${state.structures.length} รายการ • อุปกรณ์ ${state.devices.length} ตัว • สาย LAN ${state.cables.length} เส้น • รูปภาพ ${imgCount} รูป`,
+              desc: `นำเข้าข้อมูล ${state.floors.length} ชั้น: โครงสร้าง ${totSt} รายการ • อุปกรณ์ ${totDev} ตัว • สาย LAN ${totCab} เส้น • รูปภาพ ${imgCount} รูป`,
               showCancel: false
             });
           } catch (err) {
@@ -3488,20 +5233,24 @@
       initCanvasInteractions();
 
       const saved = await loadFromDB('current');
-      if (saved && Array.isArray(saved.structures) && Array.isArray(saved.devices)) {
+      if (saved && ((Array.isArray(saved.floors) && saved.floors.length > 0) || (Array.isArray(saved.structures) && Array.isArray(saved.devices)))) {
         const clean = sanitizeLoadedPayload(saved);
-        state.structures = clean.structures;
-        state.devices = clean.devices;
-        state.cables = clean.cables;
+        state.floors = clean.floors;
+        state.cableColors = clean.cableColors || {};
+        if (Number.isFinite(saved.cableWidthScale) && saved.cableWidthScale > 0) state.cableWidthScale = saved.cableWidthScale;
+        if (Number.isFinite(saved.defaultCameraScale) && saved.defaultCameraScale > 0) state.defaultCameraScale = saved.defaultCameraScale;
+        if (Number.isFinite(saved.gridStep) && saved.gridStep > 0) {
+          state.gridStep = saved.gridStep;
+          if (gridStepSel) gridStepSel.value = String(state.gridStep);
+        }
         if (saved.theme) state.theme = saved.theme;
         if (saved.visibility) state.visibility = { ...state.visibility, ...saved.visibility };
-        if (saved.bgImage) state.bgImage = { ...state.bgImage, ...saved.bgImage };
+        applyActiveFloorToState(clean.activeFloorId);
         updateSaveStatus('saved');
       } else {
         const sample = getSampleWarehouseData();
-        state.structures = sample.structures;
-        state.devices = sample.devices;
-        state.cables = sample.cables;
+        state.floors = createDefaultFloors(sample);
+        applyActiveFloorToState('floor-1');
         await flushSaveToDB(true);
       }
 
