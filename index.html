@@ -2099,19 +2099,21 @@
                       <input id="bg-height-input" type="number" step="1" min="5" value="${toMeters(state.bgImage.height)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                     </div>
                   </div>
-                  <div class="space-y-1 pt-1 border-t border-cad">
+                  <div class="space-y-1.5 pt-1 border-t border-cad">
                     <div class="flex items-center justify-between gap-1.5">
-                      <span class="text-dim">หมุนภาพ:</span>
+                      <span class="text-dim">หมุนภาพ (ซ้าย / ขวา):</span>
                       <div class="flex items-center gap-1">
-                        <input id="bg-angle-input" type="number" min="0" max="359.5" step="0.5" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="cad-input w-14 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
+                        <input id="bg-angle-input" type="number" min="-180" max="180" step="0.25" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="cad-input w-16 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
                         <span class="text-dim">°</span>
                       </div>
                     </div>
-                    <input id="bg-angle-slider" type="range" min="0" max="359.5" step="0.5" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="w-full cad-slider" />
-                    <div class="grid grid-cols-3 gap-1">
-                      <button id="btn-bg-rot-ccw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนซ้าย 90°"><i class="fa-solid fa-rotate-left mr-0.5"></i>-90°</button>
+                    <input id="bg-angle-slider" type="range" min="-180" max="180" step="0.25" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="w-full cad-slider" />
+                    <div class="grid grid-cols-5 gap-1">
+                      <button id="btn-bg-rot-ccw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนซ้าย 90°">-90°</button>
+                      <button id="btn-bg-rot-f-ccw" type="button" class="cad-btn py-0.5 rounded text-[10px] font-mono-num" title="หมุนซ้ายละเอียด 0.25°">-0.25</button>
                       <button id="btn-bg-rot-reset" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="รีเซ็ต 0°">0°</button>
-                      <button id="btn-bg-rot-cw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนขวา 90°"><i class="fa-solid fa-rotate-right mr-0.5"></i>+90°</button>
+                      <button id="btn-bg-rot-f-cw" type="button" class="cad-btn py-0.5 rounded text-[10px] font-mono-num" title="หมุนขวาละเอียด 0.25°">+0.25</button>
+                      <button id="btn-bg-rot-cw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนขวา 90°">+90°</button>
                     </div>
                   </div>
                   <div class="flex gap-1.5">
@@ -2244,7 +2246,12 @@
         if (bgH) bgH.onchange = (e) => { state.bgImage.height = Math.max(20, toPx(e.target.value)); renderBgImage(); scheduleAutoSave(false); };
 
         const setBgAngle = (deg, immediateSave = false) => {
-          const norm = +((((parseFloat(deg) || 0) % 360) + 360) % 360).toFixed(1);
+          let v = parseFloat(deg);
+          if (!Number.isFinite(v)) v = 0;
+          // Normalize to (-180, 180] and keep crisp 0.25-degree precision
+          v = ((((v + 180) % 360) + 360) % 360) - 180;
+          if (v <= -180) v = 180;
+          const norm = +(Math.round(v * 4) / 4).toFixed(2);
           state.bgImage.angle = norm;
           const sl = document.getElementById('bg-angle-slider');
           const inp = document.getElementById('bg-angle-input');
@@ -2265,8 +2272,12 @@
         }
         const btnBgCcw = document.getElementById('btn-bg-rot-ccw');
         if (btnBgCcw) btnBgCcw.onclick = () => setBgAngle((state.bgImage.angle || 0) - 90, true);
+        const btnBgFineCcw = document.getElementById('btn-bg-rot-f-ccw');
+        if (btnBgFineCcw) btnBgFineCcw.onclick = () => setBgAngle((state.bgImage.angle || 0) - 0.25, true);
         const btnBgReset = document.getElementById('btn-bg-rot-reset');
         if (btnBgReset) btnBgReset.onclick = () => setBgAngle(0, true);
+        const btnBgFineCw = document.getElementById('btn-bg-rot-f-cw');
+        if (btnBgFineCw) btnBgFineCw.onclick = () => setBgAngle((state.bgImage.angle || 0) + 0.25, true);
         const btnBgCw = document.getElementById('btn-bg-rot-cw');
         if (btnBgCw) btnBgCw.onclick = () => setBgAngle((state.bgImage.angle || 0) + 90, true);
 
