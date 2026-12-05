@@ -706,6 +706,7 @@
         y: 80,
         width: 800,
         height: 480,
+        angle: 0,
         opacity: 0.35,
         locked: false
       },
@@ -723,7 +724,7 @@
     };
 
     function createEmptyBgImage() {
-      return { dataUrl: null, x: 100, y: 80, width: 800, height: 480, opacity: 0.35, locked: false };
+      return { dataUrl: null, x: 100, y: 80, width: 800, height: 480, angle: 0, opacity: 0.35, locked: false };
     }
 
     function createEmptyFloor(id, name) {
@@ -2098,6 +2099,21 @@
                       <input id="bg-height-input" type="number" step="1" min="5" value="${toMeters(state.bgImage.height)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                     </div>
                   </div>
+                  <div class="space-y-1 pt-1 border-t border-cad">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-dim">หมุนภาพ:</span>
+                      <div class="flex items-center gap-1">
+                        <input id="bg-angle-input" type="number" min="0" max="359.5" step="0.5" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="cad-input w-14 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
+                        <span class="text-dim">°</span>
+                      </div>
+                    </div>
+                    <input id="bg-angle-slider" type="range" min="0" max="359.5" step="0.5" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="w-full cad-slider" />
+                    <div class="grid grid-cols-3 gap-1">
+                      <button id="btn-bg-rot-ccw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนซ้าย 90°"><i class="fa-solid fa-rotate-left mr-0.5"></i>-90°</button>
+                      <button id="btn-bg-rot-reset" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="รีเซ็ต 0°">0°</button>
+                      <button id="btn-bg-rot-cw" type="button" class="cad-btn py-0.5 rounded text-[10px]" title="หมุนขวา 90°"><i class="fa-solid fa-rotate-right mr-0.5"></i>+90°</button>
+                    </div>
+                  </div>
                   <div class="flex gap-1.5">
                     <button id="btn-bg-vis" class="cad-btn flex-1 py-1 rounded text-[11px]">
                       <i class="fa-solid ${state.visibility.bgImage ? 'fa-eye-slash' : 'fa-eye'} mr-1"></i>${state.visibility.bgImage ? 'ซ่อนภาพ' : 'แสดงภาพ'}
@@ -2195,6 +2211,7 @@
               state.bgImage.dataUrl = dataUrl;
               state.bgImage.width = 900;
               state.bgImage.height = Math.round(900 * ratio);
+              state.bgImage.angle = 0;
               state.bgImage.locked = false;
               state.visibility.bgImage = true;
               renderLeftPanel();
@@ -2225,6 +2242,33 @@
         if (bgW) bgW.onchange = (e) => { state.bgImage.width = Math.max(20, toPx(e.target.value)); renderBgImage(); scheduleAutoSave(false); };
         const bgH = document.getElementById('bg-height-input');
         if (bgH) bgH.onchange = (e) => { state.bgImage.height = Math.max(20, toPx(e.target.value)); renderBgImage(); scheduleAutoSave(false); };
+
+        const setBgAngle = (deg, immediateSave = false) => {
+          const norm = +((((parseFloat(deg) || 0) % 360) + 360) % 360).toFixed(1);
+          state.bgImage.angle = norm;
+          const sl = document.getElementById('bg-angle-slider');
+          const inp = document.getElementById('bg-angle-input');
+          if (sl) sl.value = norm;
+          if (inp) inp.value = norm;
+          renderBgImage();
+          scheduleAutoSave(immediateSave);
+        };
+        const bgAngSlider = document.getElementById('bg-angle-slider');
+        if (bgAngSlider) {
+          bgAngSlider.oninput = (e) => setBgAngle(e.target.value, false);
+          bgAngSlider.onchange = () => scheduleAutoSave(true);
+        }
+        const bgAngInput = document.getElementById('bg-angle-input');
+        if (bgAngInput) {
+          bgAngInput.oninput = (e) => setBgAngle(e.target.value, false);
+          bgAngInput.onchange = (e) => setBgAngle(e.target.value, true);
+        }
+        const btnBgCcw = document.getElementById('btn-bg-rot-ccw');
+        if (btnBgCcw) btnBgCcw.onclick = () => setBgAngle((state.bgImage.angle || 0) - 90, true);
+        const btnBgReset = document.getElementById('btn-bg-rot-reset');
+        if (btnBgReset) btnBgReset.onclick = () => setBgAngle(0, true);
+        const btnBgCw = document.getElementById('btn-bg-rot-cw');
+        if (btnBgCw) btnBgCw.onclick = () => setBgAngle((state.bgImage.angle || 0) + 90, true);
 
         const btnBgVis = document.getElementById('btn-bg-vis');
         if (btnBgVis) btnBgVis.onclick = () => { state.visibility.bgImage = !state.visibility.bgImage; renderLeftPanel(); renderBgImage(); scheduleAutoSave(false); };
@@ -3316,9 +3360,13 @@
       if (!state.bgImage.dataUrl || !state.visibility.bgImage) { layer.innerHTML = ''; return; }
       const bg = state.bgImage;
       const canDrag = state.mode === 'structure' && state.tool === 'select' && !bg.locked;
+      const ang = Number.isFinite(bg.angle) ? bg.angle : 0;
+      const cx = bg.x + bg.width / 2;
+      const cy = bg.y + bg.height / 2;
+      const tf = ang ? ` transform="rotate(${ang}, ${cx}, ${cy})"` : '';
       layer.innerHTML = `
         <image id="bg-tracing-img" href="${bg.dataUrl}" x="${bg.x}" y="${bg.y}" width="${bg.width}" height="${bg.height}"
-               opacity="${bg.opacity}" preserveAspectRatio="none" class="${canDrag ? 'cursor-move' : 'pointer-events-none'}" />
+               opacity="${bg.opacity}" preserveAspectRatio="none"${tf} class="${canDrag ? 'cursor-move' : 'pointer-events-none'}" />
       `;
     }
 
@@ -4702,8 +4750,16 @@
       };
 
       if (fl.bgImage && fl.bgImage.dataUrl && state.visibility.bgImage) {
-        expand(fl.bgImage.x, fl.bgImage.y);
-        expand(fl.bgImage.x + fl.bgImage.width, fl.bgImage.y + fl.bgImage.height);
+        const bg = fl.bgImage;
+        const cx = bg.x + bg.width / 2;
+        const cy = bg.y + bg.height / 2;
+        const ang = Number.isFinite(bg.angle) ? bg.angle : 0;
+        const hw = bg.width / 2;
+        const hh = bg.height / 2;
+        [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].forEach(([lx, ly]) => {
+          const p = rotateLocalToWorld(cx, cy, lx, ly, ang);
+          expand(p.x, p.y);
+        });
       }
 
       (fl.structures || []).forEach(st => {
