@@ -29,6 +29,8 @@
       --col-cam: #9ca3af;
       --col-nvr: #c49a5c;
       --col-sw: #5d9b8e;
+      --col-poe: #9586d6;
+      --col-mon: #6e92b8;
       --col-ok: #4d9a73;
       --col-warn: #c49345;
       --col-err: #c75650;
@@ -59,6 +61,8 @@
       --col-cam: #4b5563;
       --col-nvr: #8c6230;
       --col-sw: #2f6f62;
+      --col-poe: #5b4d96;
+      --col-mon: #3e6082;
       --col-ok: #2e7d5b;
       --col-warn: #a67428;
       --col-err: #b5403a;
@@ -328,18 +332,26 @@
           <span>สรุปอุปกรณ์ในผัง</span>
           <span id="stat-total-devices" class="font-semibold text-main font-mono-num">0 รายการ</span>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 text-center">
+        <div class="grid grid-cols-5 gap-1 text-center">
           <div class="cad-panel border border-cad rounded py-1">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-cam);" id="stat-cam">0</div>
-            <div class="text-[10px] text-dim">กล้อง</div>
+            <div class="text-[9px] text-dim">กล้อง</div>
           </div>
           <div class="cad-panel border border-cad rounded py-1">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-nvr);" id="stat-nvr">0</div>
-            <div class="text-[10px] text-dim">NVR</div>
+            <div class="text-[9px] text-dim">NVR</div>
+          </div>
+          <div class="cad-panel border border-cad rounded py-1" id="stat-sw-box" title="Switch และ Router WiFi">
+            <div class="font-bold text-xs font-mono-num" style="color: var(--col-sw);" id="stat-sw">0</div>
+            <div class="text-[8.5px] text-dim">SW/WiFi</div>
           </div>
           <div class="cad-panel border border-cad rounded py-1">
-            <div class="font-bold text-xs font-mono-num" style="color: var(--col-sw);" id="stat-sw">0</div>
-            <div class="text-[10px] text-dim">Switch</div>
+            <div class="font-bold text-xs font-mono-num" style="color: var(--col-poe);" id="stat-poe">0</div>
+            <div class="text-[8.5px] text-dim">PoE</div>
+          </div>
+          <div class="cad-panel border border-cad rounded py-1" id="stat-mon-box" title="PC และ จอมอนิเตอร์">
+            <div class="font-bold text-xs font-mono-num" style="color: var(--col-mon);" id="stat-mon">0</div>
+            <div class="text-[8.5px] text-dim">PC/จอ</div>
           </div>
         </div>
         <div class="flex items-center justify-between text-dim pt-0.5">
@@ -400,6 +412,10 @@
           <i class="fa-solid fa-ruler-combined text-xs"></i>
           <span class="hidden sm:inline">90°</span>
         </button>
+        <button id="btn-toggle-osnap" title="OSNAP: ดูดติดปลายเส้น มุมกรอบ และแนวกำแพง" class="px-2 h-8 rounded border text-xs flex items-center gap-1 cad-tool-active">
+          <i class="fa-solid fa-crosshairs text-xs"></i>
+          <span class="hidden sm:inline">OSNAP</span>
+        </button>
       </div>
 
       <!-- Floating Cable Legend (Bottom-Right, Hidden on small mobile) -->
@@ -425,9 +441,19 @@
             <path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="#b5403a" stroke-width="1.35" stroke-linecap="round" />
           </pattern>
 
+          <!-- Unused Area Diagonal Hatch Pattern (///) -->
+          <pattern id="hatch-unused" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="rgba(138, 132, 120, 0.07)" />
+            <path d="M -3 12 L 12 -3 M 0 15 L 15 0" stroke="#8a8478" stroke-opacity="0.6" stroke-width="1.2" />
+          </pattern>
+
           <!-- Camera FOV Gradient (Light Gray) -->
           <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
             <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
+          </radialGradient>
+          <radialGradient id="fov-grad-360" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.26" />
             <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
           </radialGradient>
         </defs>
@@ -609,6 +635,7 @@
       rack: { label: 'ตู้ Rack / ห้อง Server', fillNight: 'rgba(176,147,106,0.14)', fillDay: 'rgba(138,109,70,0.1)', strokeNight: '#b0936a', strokeDay: '#8a6d46', strokeWidth: 2 },
       office: { label: 'ห้องสำนักงาน / ป้อม รปภ.', fillNight: 'rgba(107,153,168,0.12)', fillDay: 'rgba(59,105,120,0.08)', strokeNight: '#6b99a8', strokeDay: '#3b6978', strokeWidth: 2 },
       road: { label: 'ลานจอดรถ / ถนน / จุดโหลดสินค้า', fillNight: 'rgba(133,128,117,0.12)', fillDay: 'rgba(122,117,107,0.09)', strokeNight: '#706b62', strokeDay: '#827c71', strokeWidth: 1.5 },
+      unused: { label: 'พื้นที่ไม่ได้ใช้งาน (///)', fillNight: 'url(#hatch-unused)', fillDay: 'url(#hatch-unused)', strokeNight: '#8a8478', strokeDay: '#6e6a61', strokeWidth: 1.8 },
       restricted: { label: 'เขตห้ามเข้า (กากบาท)', fillNight: 'url(#hatch-restricted)', fillDay: 'url(#hatch-restricted)', strokeNight: '#c75650', strokeDay: '#b5403a', strokeWidth: 2.2 }
     };
 
@@ -642,9 +669,19 @@
       return +(style.width * (state.cableWidthScale || 1)).toFixed(2);
     }
 
-    function getCameraScale(dev) {
+    function getDeviceScale(dev) {
       if (dev && Number.isFinite(dev.scale) && dev.scale > 0) return dev.scale;
-      return state.defaultCameraScale || 1.0;
+      if (dev && state.defaultDeviceScales && Number.isFinite(state.defaultDeviceScales[dev.type]) && state.defaultDeviceScales[dev.type] > 0) {
+        return state.defaultDeviceScales[dev.type];
+      }
+      if (dev && (dev.type === 'camera' || dev.type === 'dome_camera')) {
+        return state.defaultCameraScale || 1.0;
+      }
+      return 1.0;
+    }
+
+    function getCameraScale(dev) {
+      return getDeviceScale(dev);
     }
 
     function genId(prefix) {
@@ -653,9 +690,49 @@
 
     const DEVICE_META = {
       camera: { label: 'กล้อง CCTV', color: '#4b5563', icon: 'fa-video' },
+      dome_camera: { label: 'กล้องโดม (Dome)', color: '#525866', icon: 'fa-bullseye' },
       nvr: { label: 'เครื่องบันทึก NVR', color: '#8c6230', icon: 'fa-server' },
-      switch: { label: 'Switch Hub / PoE', color: '#2f6f62', icon: 'fa-network-wired' }
+      switch: { label: 'Switch Hub / PoE', color: '#2f6f62', icon: 'fa-network-wired' },
+      poe_extender: { label: 'PoE Extender', color: '#5b4d96', icon: 'fa-bolt' },
+      router: { label: 'Router WiFi', color: '#2b7a69', icon: 'fa-wifi' },
+      pc: { label: 'คอมพิวเตอร์ (PC)', color: '#3d6b82', icon: 'fa-laptop' },
+      monitor: { label: 'จอมอนิเตอร์', color: '#4a6b8a', icon: 'fa-desktop' }
     };
+
+    const STRUCT_LAYER_META = {
+      zones: { label: 'พื้นที่ / โซน', icon: 'fa-vector-square' },
+      walls: { label: 'กำแพง / แนวรั้ว', icon: 'fa-minus' },
+      openings: { label: 'ประตู / หน้าต่าง', icon: 'fa-door-open' },
+      stairs: { label: 'บันได', icon: 'fa-stairs' },
+      pillars: { label: 'เสาโครงสร้าง', icon: 'fa-square' },
+      texts: { label: 'ป้ายชื่อ / เส้นระยะ', icon: 'fa-font' }
+    };
+
+    function createDefaultStructLayers() {
+      const obj = {};
+      Object.keys(STRUCT_LAYER_META).forEach(k => { obj[k] = { visible: true, locked: false }; });
+      return obj;
+    }
+
+    function getStructLayerKey(st) {
+      if (!st) return 'walls';
+      if (st.type === 'zone' || st.type === 'polygon') return 'zones';
+      if (st.type === 'wall') return 'walls';
+      if (st.type === 'door' || st.type === 'sliding_door' || st.type === 'window') return 'openings';
+      if (st.type === 'stairs') return 'stairs';
+      if (st.type === 'pillar') return 'pillars';
+      return 'texts';
+    }
+
+    function isStructLayerVisible(st) {
+      const key = getStructLayerKey(st);
+      return !state.structLayers || !state.structLayers[key] || state.structLayers[key].visible !== false;
+    }
+
+    function isStructLayerLocked(st) {
+      const key = getStructLayerKey(st);
+      return Boolean(state.structLayers && state.structLayers[key] && state.structLayers[key].locked);
+    }
 
     // Architectural Z-Order priority (lower renders behind higher)
     const Z_ORDER = {
@@ -680,6 +757,7 @@
       sidebarOpen: window.innerWidth >= 1024,
       tool: 'select',
       wallStyle: 'solid',
+      wallWidth: null, // null = use WALL_STYLES default
       zoneMode: 'rect',
       zoneStyle: 'building',
       doorMode: 'swing',
@@ -689,9 +767,14 @@
       cableColors: {}, // Optional per-type color overrides; falls back to theme-aware defaults
       cableWidthScale: 1.0,
       defaultCameraScale: 1.0,
+      defaultDeviceScales: {}, // Per-device-type default scale overrides
+      defaultPillarWidth: 24,
+      defaultPillarHeight: 24,
+      defaultPillarShape: 'rect',
       snapGrid: true,
       gridStep: 5, // px per snap step (10=1m, 5=0.5m, 2=0.2m, 1=0.1m, 0.5=0.05m)
       orthoMode: false,
+      osnapMode: true, // Object Snap (endpoints, midpoints, wall-snap for doors/windows)
       visibility: {
         cables: true,
         fov: true,
@@ -700,6 +783,7 @@
         bgImage: true,
         dimensions: true
       },
+      structLayers: createDefaultStructLayers(),
       bgImage: {
         dataUrl: null,
         x: 100,
@@ -867,9 +951,12 @@
       isDraggingHandle: false,
       handleInfo: null,
       handleHasMoved: false,
+      selectedHandle: null, // { kind: 'poly'|'wp', idx } for click-to-delete badge
       isDrawing: false,
       drawStart: null,
       drawCurrent: null,
+      typedLength: '', // Dynamic Input: type exact length in meters while drawing
+      osnapPoint: null, // Active OSNAP visual indicator { x, y, kind }
       polyPoints: [],
       cableStartDeviceId: null,
       cableWaypoints: [],
@@ -934,10 +1021,15 @@
         savedAt: new Date().toISOString(),
         theme: state.theme,
         visibility: state.visibility,
+        structLayers: state.structLayers || createDefaultStructLayers(),
         bgImage: state.bgImage,
         cableColors: state.cableColors || {},
         cableWidthScale: state.cableWidthScale || 1.0,
         defaultCameraScale: state.defaultCameraScale || 1.0,
+        defaultDeviceScales: state.defaultDeviceScales || {},
+        defaultPillarWidth: state.defaultPillarWidth || 24,
+        defaultPillarHeight: state.defaultPillarHeight || 24,
+        defaultPillarShape: state.defaultPillarShape || 'rect',
         gridStep: state.gridStep || 5,
         activeFloorId: state.activeFloorId,
         floors: state.floors,
@@ -1105,6 +1197,9 @@
           if (s.type === 'polygon') {
             return { ...s, points: s.points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)) };
           }
+          if (s.type === 'wall') {
+            return { ...s, width: (Number.isFinite(s.width) && s.width > 0) ? Math.min(24, Math.max(0.5, s.width)) : null };
+          }
           if (s.type === 'pillar') {
             const base = Number.isFinite(s.size) ? Math.max(4, s.size) : 24;
             const w = Number.isFinite(s.width) ? Math.max(4, s.width) : base;
@@ -1120,7 +1215,9 @@
           ...d,
           name: String(d.name || 'Device'),
           angle: Number.isFinite(d.angle) ? d.angle : 0,
-          fov: Number.isFinite(d.fov) ? d.fov : (d.type === 'camera' ? 75 : 0),
+          fov: Number.isFinite(d.fov) ? d.fov : ((d.type === 'camera' || d.type === 'dome_camera') ? 75 : 0),
+          fovRange: Number.isFinite(d.fovRange) && d.fovRange >= 20 ? Math.min(500, d.fovRange) : 115,
+          fovMode: d.type === 'dome_camera' ? (d.fovMode === '360' ? '360' : 'directional') : undefined,
           scale: Number.isFinite(d.scale) && d.scale > 0 ? Math.min(3, Math.max(0.4, d.scale)) : null,
           labelOffset: (d.labelOffset && Number.isFinite(d.labelOffset.dx) && Number.isFinite(d.labelOffset.dy))
             ? { dx: d.labelOffset.dx, dy: d.labelOffset.dy } : null,
@@ -1333,6 +1430,99 @@
       return dx >= dy ? { x: x2, y: y1 } : { x: x1, y: y2 };
     }
 
+    // Lite CAD Object Snap (OSNAP): snap to visible endpoints, corners & midpoints
+    function applyOsnap(worldPos, excludeId = null) {
+      if (!state.osnapMode) {
+        return { x: snapVal(worldPos.x), y: snapVal(worldPos.y), snapped: false, kind: null };
+      }
+      const maxR = Math.max(4, 10 / Math.max(0.4, state.viewport.scale || 1));
+      let best = null;
+      let bestDist = Infinity;
+
+      const consider = (x, y, kind) => {
+        const d = Math.hypot(worldPos.x - x, worldPos.y - y);
+        // Slightly prefer endpoints over midpoints when equidistant
+        const score = d + (kind === 'mid' ? 0.8 : 0);
+        if (d <= maxR && score < bestDist) {
+          bestDist = score;
+          best = { x, y, snapped: true, kind };
+        }
+      };
+
+      for (const st of state.structures) {
+        if (!st || st.id === excludeId || !isStructLayerVisible(st)) continue;
+        if (st.type === 'wall' || st.type === 'dimension') {
+          consider(st.x1, st.y1, 'end');
+          consider(st.x2, st.y2, 'end');
+          consider(+((st.x1 + st.x2) / 2).toFixed(2), +((st.y1 + st.y2) / 2).toFixed(2), 'mid');
+        } else if (st.type === 'polygon' && Array.isArray(st.points)) {
+          for (let i = 0; i < st.points.length; i++) {
+            const p = st.points[i];
+            const nxt = st.points[(i + 1) % st.points.length];
+            consider(p.x, p.y, 'end');
+            consider(+((p.x + nxt.x) / 2).toFixed(2), +((p.y + nxt.y) / 2).toFixed(2), 'mid');
+          }
+        } else if (st.type === 'zone') {
+          const x2 = st.x + (st.width || 0);
+          const y2 = st.y + (st.height || 0);
+          consider(st.x, st.y, 'end');
+          consider(x2, st.y, 'end');
+          consider(x2, y2, 'end');
+          consider(st.x, y2, 'end');
+        } else if (st.type === 'pillar') {
+          consider(st.x, st.y, 'end');
+        }
+      }
+
+      if (best) return best;
+      return { x: snapVal(worldPos.x), y: snapVal(worldPos.y), snapped: false, kind: null };
+    }
+
+    // Wall-Snap for Doors, Sliding Doors & Windows: projects onto nearest wall/polygon/zone edge & aligns angle
+    function findNearestWallSegment(worldPos) {
+      if (!state.osnapMode) return null;
+      const maxDist = Math.max(8, 14 / Math.max(0.4, state.viewport.scale || 1));
+      let best = null;
+      let bestDist = Infinity;
+
+      const testSeg = (x1, y1, x2, y2) => {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq < 1) return;
+        let t = ((worldPos.x - x1) * dx + (worldPos.y - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const px = x1 + t * dx;
+        const py = y1 + t * dy;
+        const d = Math.hypot(worldPos.x - px, worldPos.y - py);
+        if (d <= maxDist && d < bestDist) {
+          bestDist = d;
+          const angle = Math.round(((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360);
+          best = { x: +px.toFixed(2), y: +py.toFixed(2), angle };
+        }
+      };
+
+      for (const st of state.structures) {
+        if (!st || !isStructLayerVisible(st)) continue;
+        if (st.type === 'wall') {
+          testSeg(st.x1, st.y1, st.x2, st.y2);
+        } else if (st.type === 'polygon' && Array.isArray(st.points)) {
+          for (let i = 0; i < st.points.length; i++) {
+            const p = st.points[i];
+            const nxt = st.points[(i + 1) % st.points.length];
+            testSeg(p.x, p.y, nxt.x, nxt.y);
+          }
+        } else if (st.type === 'zone') {
+          const x1 = st.x, y1 = st.y, x2 = st.x + (st.width || 0), y2 = st.y + (st.height || 0);
+          testSeg(x1, y1, x2, y1);
+          testSeg(x2, y1, x2, y2);
+          testSeg(x2, y2, x1, y2);
+          testSeg(x1, y2, x1, y1);
+        }
+      }
+      return best;
+    }
+
     function screenToWorld(clientX, clientY) {
       const svg = document.getElementById('blueprint-svg');
       const rect = svg.getBoundingClientRect();
@@ -1372,9 +1562,10 @@
       const devById = new Map(state.devices.map(d => [d.id, d]));
 
       for (const dev of state.devices) {
-        if (dev.type !== 'switch' && dev.type !== 'nvr') continue;
-        const hw = 10;
-        const hh = dev.type === 'nvr' ? 7.5 : 6.5;
+        if (dev.type !== 'switch' && dev.type !== 'nvr' && dev.type !== 'poe_extender' && dev.type !== 'router') continue;
+        const sc = getDeviceScale(dev);
+        const hw = (dev.type === 'poe_extender' ? 9 : 10) * sc;
+        const hh = (dev.type === 'nvr' ? 7.5 : (dev.type === 'poe_extender' || dev.type === 'router') ? 6 : 6.5) * sc;
         const ang = dev.angle || 0;
         const sides = { top: [], bottom: [], left: [], right: [] };
 
@@ -1427,6 +1618,39 @@
       const p1 = anchors.get(`${cable.id}:from`) || { x: d1.x, y: d1.y };
       const p2 = anchors.get(`${cable.id}:to`) || { x: d2.x, y: d2.y };
       return [p1, ...(cable.waypoints || []), p2];
+    }
+
+    function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function findNearestCableAt(worldPos) {
+      if (!state.visibility.cables || !state.cables.length) return null;
+      const anchorMap = computePortAnchorMap();
+      // Zoom-responsive threshold: ~7 screen pixels around the clicked point
+      const maxDist = Math.max(2.2, 7 / Math.max(0.4, state.viewport.scale || 1));
+      let bestId = null;
+      let bestDist = Infinity;
+      for (const c of state.cables) {
+        const pts = getCablePoints(c, anchorMap);
+        if (pts.length < 2) continue;
+        const halfW = getCableWidth(c) / 2;
+        const limit = Math.max(maxDist, halfW + 1.5);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = pointToSegmentDist(worldPos.x, worldPos.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+          if (d <= limit && d < bestDist) {
+            bestDist = d;
+            bestId = c.id;
+          }
+        }
+      }
+      return bestId;
     }
 
     function calcCableLengthMeters(cable, anchorMap = null) {
@@ -1600,6 +1824,15 @@
       state.tool = toolName;
       cancelActiveDrawing();
       // Auto-unhide layer if user picks a tool whose layer is currently hidden
+      if (state.mode === 'structure' && state.structLayers) {
+        const toolLayerMap = { wall: 'walls', zone: 'zones', entry: 'openings', window: 'openings', stairs: 'stairs', pillar: 'pillars', text: 'texts', dimension: 'texts' };
+        const lk = toolLayerMap[toolName];
+        if (lk && state.structLayers[lk] && !state.structLayers[lk].visible) {
+          state.structLayers[lk].visible = true;
+          renderStructure();
+          scheduleAutoSave(false);
+        }
+      }
       if (toolName === 'dimension' && !state.visibility.dimensions) {
         state.visibility.dimensions = true;
         renderStructure();
@@ -1626,6 +1859,8 @@
       interaction.isDrawing = false;
       interaction.drawStart = null;
       interaction.drawCurrent = null;
+      interaction.typedLength = '';
+      interaction.osnapPoint = null;
       interaction.polyPoints = [];
       interaction.cableStartDeviceId = null;
       interaction.cableWaypoints = [];
@@ -1686,7 +1921,9 @@
       if (!listEl) return;
       const q = state.deviceSearch.trim().toLowerCase();
       const filtered = state.devices.filter(d => {
-        const matchCat = state.deviceCategoryFilter === 'all' || d.type === state.deviceCategoryFilter;
+        const matchCat = state.deviceCategoryFilter === 'all' ||
+          d.type === state.deviceCategoryFilter ||
+          (state.deviceCategoryFilter === 'pc' && (d.type === 'pc' || d.type === 'monitor'));
         const matchText = !q ||
           (d.name && d.name.toLowerCase().includes(q)) ||
           (d.ip && d.ip.toLowerCase().includes(q)) ||
@@ -1808,15 +2045,29 @@
           <div class="space-y-1.5">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">อุปกรณ์ระบบ</div>
             ${renderToolBtn('select', 'fa-arrow-pointer', 'เลือก / ย้าย / ดัดสาย')}
-            ${renderToolBtn('add_camera', 'fa-video', 'เพิ่มกล้อง CCTV')}
-            ${renderToolBtn('add_nvr', 'fa-server', 'เพิ่มเครื่องบันทึก NVR')}
-            ${renderToolBtn('add_switch', 'fa-network-wired', 'เพิ่ม Switch Hub / PoE')}
+            <div class="grid grid-cols-2 gap-1">
+              ${renderToolBtn('add_camera', 'fa-video', 'กล้อง CCTV')}
+              ${renderToolBtn('add_dome_camera', 'fa-bullseye', 'กล้องโดม')}
+              ${renderToolBtn('add_nvr', 'fa-server', 'เครื่อง NVR')}
+              ${renderToolBtn('add_switch', 'fa-network-wired', 'Switch')}
+              ${renderToolBtn('add_poe_extender', 'fa-bolt', 'PoE Ext')}
+              ${renderToolBtn('add_router', 'fa-wifi', 'Router WiFi')}
+              ${renderToolBtn('add_pc', 'fa-laptop', 'PC')}
+              ${renderToolBtn('add_monitor', 'fa-desktop', 'จอมอนิเตอร์')}
+            </div>
             <div class="cad-card border rounded-md px-2 py-1.5 space-y-1 mt-1">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="text-dim">ขนาดกล้องเริ่มต้น:</span>
-                <span id="sidebar-cam-scale-val" class="font-mono-num" style="color: var(--accent-text);">${(state.defaultCameraScale || 1).toFixed(2)}x</span>
-              </div>
-              <input id="sidebar-cam-scale" type="range" min="0.5" max="2.5" step="0.05" value="${state.defaultCameraScale || 1}" class="w-full cad-slider" />
+              ${(() => {
+                const activeDevType = (state.tool && state.tool.startsWith('add_') && state.tool !== 'add_cable') ? state.tool.replace('add_', '') : 'camera';
+                const curDefSc = getDeviceScale({ type: activeDevType });
+                const lblName = DEVICE_META[activeDevType]?.label || 'กล้อง CCTV';
+                return `
+                  <div class="flex items-center justify-between text-[11px] gap-1">
+                    <span class="text-dim truncate">ขนาดเริ่มต้น (${lblName}):</span>
+                    <span id="sidebar-cam-scale-val" class="font-mono-num shrink-0" style="color: var(--accent-text);">${curDefSc.toFixed(2)}x</span>
+                  </div>
+                  <input id="sidebar-cam-scale" data-scale-dev-type="${activeDevType}" type="range" min="0.5" max="2.5" step="0.05" value="${curDefSc}" class="w-full cad-slider" />
+                `;
+              })()}
             </div>
           </div>
 
@@ -1882,11 +2133,15 @@
               <span class="text-[11px] font-semibold uppercase tracking-wider text-dim">ค้นหาอุปกรณ์</span>
               <span id="dev-filter-count" class="text-[10px] text-dim font-mono-num">0 รายการ</span>
             </div>
-            <div class="grid grid-cols-4 gap-0.5 cad-input p-0.5 rounded-md text-[11px]">
+            <div class="grid grid-cols-4 gap-0.5 cad-input p-0.5 rounded-md text-[10px]">
               <button data-cat="all" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'all' ? 'cad-sub-active' : 'cad-sub-idle'}">ทั้งหมด</button>
               <button data-cat="camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'camera' ? 'cad-sub-active' : 'cad-sub-idle'}">กล้อง</button>
+              <button data-cat="dome_camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'dome_camera' ? 'cad-sub-active' : 'cad-sub-idle'}">โดม</button>
               <button data-cat="nvr" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'nvr' ? 'cad-sub-active' : 'cad-sub-idle'}">NVR</button>
               <button data-cat="switch" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'switch' ? 'cad-sub-active' : 'cad-sub-idle'}">Switch</button>
+              <button data-cat="poe_extender" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'poe_extender' ? 'cad-sub-active' : 'cad-sub-idle'}">PoE</button>
+              <button data-cat="router" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'router' ? 'cad-sub-active' : 'cad-sub-idle'}">WiFi</button>
+              <button data-cat="pc" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'pc' ? 'cad-sub-active' : 'cad-sub-idle'}">PC/จอ</button>
             </div>
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-dim text-xs"></i>
@@ -1936,10 +2191,16 @@
         const sideCamScale = document.getElementById('sidebar-cam-scale');
         if (sideCamScale) {
           sideCamScale.oninput = (e) => {
-            state.defaultCameraScale = parseFloat(e.target.value) || 1.0;
+            const sc = parseFloat(e.target.value) || 1.0;
+            const dt = sideCamScale.dataset.scaleDevType || 'camera';
+            if (!state.defaultDeviceScales) state.defaultDeviceScales = {};
+            state.defaultDeviceScales[dt] = sc;
+            if (dt === 'camera' || dt === 'dome_camera') state.defaultCameraScale = sc;
             const lbl = document.getElementById('sidebar-cam-scale-val');
-            if (lbl) lbl.textContent = `${state.defaultCameraScale.toFixed(2)}x`;
+            if (lbl) lbl.textContent = `${sc.toFixed(2)}x`;
             renderDevices();
+            renderCables();
+            renderHandles();
             if (state.selectedType === 'device') renderInspector();
             scheduleAutoSave(false);
           };
@@ -2014,11 +2275,20 @@
             ${renderToolBtn('select', 'fa-arrow-pointer', 'เลือก / ย้าย / ปรับมุม')}
             ${renderToolBtn('wall', 'fa-minus', 'ลากเส้นกำแพง / แนวถนน')}
             ${state.tool === 'wall' ? `
-              <div class="cad-card border rounded-md p-2 space-y-1">
-                <label class="text-[11px] text-dim block">ประเภทเส้น:</label>
-                <select id="select-wall-style" class="cad-input w-full rounded px-2 py-1 text-xs">
-                  ${Object.entries(WALL_STYLES).map(([k, v]) => `<option value="${k}" ${state.wallStyle === k ? 'selected' : ''}>${v.label}</option>`).join('')}
-                </select>
+              <div class="cad-card border rounded-md p-2 space-y-1.5">
+                <div class="space-y-1">
+                  <label class="text-[11px] text-dim block">ประเภทเส้น:</label>
+                  <select id="select-wall-style" class="cad-input w-full rounded px-2 py-1 text-xs">
+                    ${Object.entries(WALL_STYLES).map(([k, v]) => `<option value="${k}" ${state.wallStyle === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="space-y-1 pt-1 border-t border-cad">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-dim">ความหนาเส้น (m.):</span>
+                    <span id="sidebar-wall-w-val" class="font-mono-num" style="color: var(--accent-text);">${toMeters(state.wallWidth || (WALL_STYLES[state.wallStyle] || WALL_STYLES.solid).width)} m.</span>
+                  </div>
+                  <input id="sidebar-wall-width" type="range" min="0.05" max="2.5" step="0.05" value="${toMeters(state.wallWidth || (WALL_STYLES[state.wallStyle] || WALL_STYLES.solid).width)}" class="w-full cad-slider" />
+                </div>
               </div>
             ` : ''}
 
@@ -2064,9 +2334,57 @@
               ${renderToolBtn('pillar', 'fa-square', 'เสาโครงสร้าง')}
               ${renderToolBtn('text', 'fa-font', 'ป้ายชื่อ')}
             </div>
+            ${state.tool === 'pillar' ? `
+              <div class="cad-card border rounded-md p-2 space-y-1.5 text-[11px]">
+                <div class="text-dim font-medium">ขนาดเสาเริ่มต้น (Default)</div>
+                <select id="sidebar-pillar-shape" class="cad-input w-full rounded px-2 py-1 text-xs">
+                  <option value="rect" ${(state.defaultPillarShape || 'rect') === 'rect' ? 'selected' : ''}>เสาสี่เหลี่ยม</option>
+                  <option value="circle" ${state.defaultPillarShape === 'circle' ? 'selected' : ''}>เสาต้นกลม / วงรี</option>
+                </select>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="text-[10px] text-dim block">กว้าง (m.)</label>
+                    <input id="sidebar-pillar-w" type="number" step="0.1" min="0.2" max="10" value="${toMeters(state.defaultPillarWidth || 24)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-dim block">ยาว (m.)</label>
+                    <input id="sidebar-pillar-h" type="number" step="0.1" min="0.2" max="10" value="${toMeters(state.defaultPillarHeight || 24)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
+                  </div>
+                </div>
+              </div>
+            ` : ''}
 
             ${renderToolBtn('dimension', 'fa-ruler-horizontal', 'เส้นบอกระยะถาวร (m.)')}
           </div>
+
+          <!-- Structure-Mode Dedicated Layers (Show/Hide & Lock) -->
+          <details class="pt-2 border-t border-cad group" open>
+            <summary class="text-[11px] font-semibold uppercase tracking-wider text-dim cursor-pointer flex items-center justify-between list-none py-1">
+              <span><i class="fa-solid fa-layer-group mr-1.5"></i>เลเยอร์โครงสร้าง</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
+            </summary>
+            <div class="pt-1.5 space-y-1">
+              ${Object.entries(STRUCT_LAYER_META).map(([k, meta]) => {
+                const lr = (state.structLayers && state.structLayers[k]) || { visible: true, locked: false };
+                return `
+                  <div class="flex items-center justify-between gap-1 cad-card border rounded px-2 py-1 text-[11px] ${lr.visible ? '' : 'opacity-55'}">
+                    <span class="flex items-center gap-1.5 truncate text-sub">
+                      <i class="fa-solid ${meta.icon} w-3.5 text-center text-[10px] text-dim"></i>
+                      <span class="truncate">${meta.label}</span>
+                    </span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-slayer-vis="${k}" title="${lr.visible ? 'ซ่อนเลเยอร์' : 'แสดงเลเยอร์'}" class="slayer-vis-btn w-6 h-6 rounded border border-cad flex items-center justify-center ${lr.visible ? 'text-main' : 'text-dim'}">
+                        <i class="fa-solid ${lr.visible ? 'fa-eye' : 'fa-eye-slash'} text-[10px]"></i>
+                      </button>
+                      <button type="button" data-slayer-lock="${k}" title="${lr.locked ? 'ปลดล็อกเลเยอร์' : 'ล็อกไม่ให้คลิกโดน'}" class="slayer-lock-btn w-6 h-6 rounded border border-cad flex items-center justify-center ${lr.locked ? 'cad-tool-active' : 'text-dim'}">
+                        <i class="fa-solid ${lr.locked ? 'fa-lock' : 'fa-lock-open'} text-[10px]"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </details>
 
           <!-- Collapsible Tracing Image Section -->
           <details class="pt-2 border-t border-cad group" ${state.bgImage.dataUrl ? 'open' : ''}>
@@ -2187,7 +2505,53 @@
         bindToolButtons();
 
         const selWall = document.getElementById('select-wall-style');
-        if (selWall) selWall.onchange = (e) => { state.wallStyle = e.target.value; };
+        if (selWall) {
+          selWall.onchange = (e) => {
+            state.wallStyle = e.target.value;
+            state.wallWidth = null;
+            renderLeftPanel();
+          };
+        }
+        const sideWallW = document.getElementById('sidebar-wall-width');
+        if (sideWallW) {
+          sideWallW.oninput = (e) => {
+            const mVal = Math.max(0.05, Math.min(2.5, parseFloat(e.target.value) || 0.4));
+            state.wallWidth = +(mVal * PX_PER_METER).toFixed(2);
+            const lbl = document.getElementById('sidebar-wall-w-val');
+            if (lbl) lbl.textContent = `${+mVal.toFixed(2)} m.`;
+          };
+        }
+        const sidePillarShape = document.getElementById('sidebar-pillar-shape');
+        if (sidePillarShape) sidePillarShape.onchange = (e) => { state.defaultPillarShape = e.target.value; scheduleAutoSave(false); };
+        const sidePillarW = document.getElementById('sidebar-pillar-w');
+        if (sidePillarW) sidePillarW.onchange = (e) => { state.defaultPillarWidth = Math.max(2, +(parseFloat(e.target.value || 2.4) * PX_PER_METER).toFixed(2)); scheduleAutoSave(false); };
+        const sidePillarH = document.getElementById('sidebar-pillar-h');
+        if (sidePillarH) sidePillarH.onchange = (e) => { state.defaultPillarHeight = Math.max(2, +(parseFloat(e.target.value || 2.4) * PX_PER_METER).toFixed(2)); scheduleAutoSave(false); };
+        container.querySelectorAll('.slayer-vis-btn').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.slayerVis;
+            if (!state.structLayers) state.structLayers = createDefaultStructLayers();
+            state.structLayers[k].visible = !state.structLayers[k].visible;
+            renderLeftPanel();
+            renderStructure();
+            renderHandles();
+            scheduleAutoSave(false);
+          };
+        });
+        container.querySelectorAll('.slayer-lock-btn').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.slayerLock;
+            if (!state.structLayers) state.structLayers = createDefaultStructLayers();
+            state.structLayers[k].locked = !state.structLayers[k].locked;
+            if (state.structLayers[k].locked && state.selectedType === 'structure') {
+              const selSt = state.structures.find(s => s.id === state.selectedId);
+              if (selSt && getStructLayerKey(selSt) === k) clearSelection();
+            }
+            renderLeftPanel();
+            renderStructure();
+            scheduleAutoSave(false);
+          };
+        });
 
         container.querySelectorAll('.zmode-btn').forEach(btn => {
           btn.onclick = () => { state.zoneMode = btn.dataset.zmode; cancelActiveDrawing(); updateBanner(); renderLeftPanel(); };
@@ -2433,11 +2797,15 @@
     function selectItem(id, type) {
       state.selectedId = id;
       state.selectedType = type;
+      interaction.selectedHandle = null;
       // On iPad Portrait / Mobile, auto-collapse left drawer when opening inspector
       if (window.innerWidth < 1024 && state.sidebarOpen) {
         state.sidebarOpen = false;
         applySidebarState();
       }
+      renderStructure();
+      renderCables();
+      renderDevices();
       renderInspector();
       renderHandles();
       if (state.mode === 'devices') renderDeviceListOnly();
@@ -2451,6 +2819,7 @@
       const hadSelection = state.selectedId !== null;
       state.selectedId = null;
       state.selectedType = null;
+      interaction.selectedHandle = null;
       document.getElementById('right-sidebar').classList.add('hidden');
       renderHandles();
       if (hadSelection) {
@@ -2560,18 +2929,34 @@
             <input id="insp-dev-port" type="text" value="${escapeHtml(dev.port)}" placeholder="เช่น SW-01 Port 4" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
           </div>
 
-          ${dev.type === 'camera' ? `
+          ${dev.type === 'camera' || dev.type === 'dome_camera' ? `
             <div class="cad-card border p-2.5 rounded-md space-y-2">
+              ${dev.type === 'dome_camera' ? `
+                <div class="space-y-1 pb-1.5 border-b border-cad">
+                  <span class="text-dim text-[11px] block">โหมดมุมมองกล้องโดม</span>
+                  <div class="grid grid-cols-2 gap-1 cad-input p-0.5 rounded-md text-[11px]">
+                    <button type="button" data-dome-mode="directional" ${isEditable ? '' : 'disabled'} class="dome-fov-mode-btn py-1 rounded font-medium ${(dev.fovMode || 'directional') === 'directional' ? 'cad-sub-active' : 'cad-sub-idle'}">ปกติ (ตามองศา)</button>
+                    <button type="button" data-dome-mode="360" ${isEditable ? '' : 'disabled'} class="dome-fov-mode-btn py-1 rounded font-medium ${dev.fovMode === '360' ? 'cad-sub-active' : 'cad-sub-idle'}">รอบทิศ 360°</button>
+                  </div>
+                </div>
+              ` : ''}
+              ${dev.type === 'camera' || dev.fovMode !== '360' ? `
+                <div class="flex justify-between">
+                  <span class="text-sub">ทิศทางมุมกล้อง</span>
+                  <span id="insp-angle-val" class="font-mono-num" style="color: var(--accent-text);">${dev.angle}°</span>
+                </div>
+                <input id="insp-dev-angle" type="range" min="0" max="359" value="${dev.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+                <div class="flex justify-between">
+                  <span class="text-sub">ความกว้างเลนส์ (FOV)</span>
+                  <span id="insp-fov-val" class="font-mono-num" style="color: var(--accent-text);">${dev.fov}°</span>
+                </div>
+                <input id="insp-dev-fov" type="range" min="25" max="140" value="${dev.fov}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              ` : `<div class="text-[11px] text-dim text-center py-0.5"><i class="fa-solid fa-circle-dot mr-1"></i>กำลังแสดงมุมมองรอบทิศ 360°</div>`}
               <div class="flex justify-between">
-                <span class="text-sub">ทิศทางมุมกล้อง</span>
-                <span id="insp-angle-val" class="font-mono-num" style="color: var(--accent-text);">${dev.angle}°</span>
+                <span class="text-sub">ระยะมองเห็น (Range)</span>
+                <span id="insp-fov-range-val" class="font-mono-num" style="color: var(--accent-text);">${toMeters(dev.fovRange || 115)} m.</span>
               </div>
-              <input id="insp-dev-angle" type="range" min="0" max="359" value="${dev.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
-              <div class="flex justify-between">
-                <span class="text-sub">ความกว้างเลนส์ (FOV)</span>
-                <span id="insp-fov-val" class="font-mono-num" style="color: var(--accent-text);">${dev.fov}°</span>
-              </div>
-              <input id="insp-dev-fov" type="range" min="25" max="140" value="${dev.fov}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              <input id="insp-dev-fov-range" type="range" min="3" max="35" step="0.5" value="${toMeters(dev.fovRange || 115)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
               <div class="pt-1 border-t border-cad space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-sub">ขนาดกล้อง</span>
@@ -2588,10 +2973,10 @@
             </div>
           ` : ''}
 
-          ${dev.type === 'switch' || dev.type === 'nvr' ? `
+          ${dev.type === 'switch' || dev.type === 'nvr' || dev.type === 'monitor' || dev.type === 'poe_extender' || dev.type === 'pc' || dev.type === 'router' ? `
             <div class="cad-card border p-2.5 rounded-md space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-sub">องศาการหมุน (${dev.type === 'switch' ? 'Switch' : 'NVR'})</span>
+                <span class="text-sub">องศาการหมุน (${DEVICE_META[dev.type]?.label || ''})</span>
                 <span id="insp-angle-val" class="font-mono-num" style="color: var(--accent-text);">${dev.angle || 0}°</span>
               </div>
               <input id="insp-dev-angle" type="range" min="0" max="359" step="1" value="${dev.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
@@ -2600,6 +2985,19 @@
                   <i class="fa-solid fa-rotate-right"></i> หมุนเพิ่ม 90°
                 </button>
               ` : ''}
+              <div class="pt-1.5 border-t border-cad space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sub">ขนาดอุปกรณ์</span>
+                  <span id="insp-dev-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getDeviceScale(dev).toFixed(2)}x ${dev.scale ? '' : '(เริ่มต้น)'}</span>
+                </div>
+                <input id="insp-dev-scale" type="range" min="0.5" max="2.5" step="0.05" value="${getDeviceScale(dev)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+                ${isEditable ? `
+                  <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                    <button id="btn-dev-scale-reset" type="button" class="cad-btn py-1 rounded text-[10px]">ใช้ค่าเริ่มต้น</button>
+                    <button id="btn-dev-scale-set-def" type="button" class="cad-btn py-1 rounded text-[10px]">ตั้งเป็นค่าเริ่มต้น</button>
+                  </div>
+                ` : ''}
+              </div>
             </div>
           ` : ''}
 
@@ -2714,25 +3112,48 @@
 
           document.getElementById('insp-dev-status').onchange = (e) => { pushHistory(); dev.status = e.target.value; renderDevices(); renderFOV(); renderDeviceListOnly(); scheduleAutoSave(true); };
 
-          if (dev.type === 'camera') {
+          if (dev.type === 'camera' || dev.type === 'dome_camera') {
+            content.querySelectorAll('.dome-fov-mode-btn').forEach(btn => {
+              btn.onclick = () => {
+                pushHistory();
+                dev.fovMode = btn.dataset.domeMode === '360' ? '360' : 'directional';
+                renderDevices(); renderFOV(); renderInspector(); scheduleAutoSave(true);
+              };
+            });
             const angEl = document.getElementById('insp-dev-angle');
             const fovEl = document.getElementById('insp-dev-fov');
             const bindSliderHistory = (el) => {
+              if (!el) return;
               el.onpointerdown = () => { if (!el.dataset.histSaved) { pushHistory(); el.dataset.histSaved = '1'; } };
               el.onchange = () => { delete el.dataset.histSaved; scheduleAutoSave(true); };
             };
             bindSliderHistory(angEl);
             bindSliderHistory(fovEl);
-            angEl.oninput = (e) => {
-              dev.angle = parseInt(e.target.value) || 0;
-              document.getElementById('insp-angle-val').textContent = dev.angle + '°';
-              renderDevices(); renderFOV(); scheduleAutoSave(false);
-            };
-            fovEl.oninput = (e) => {
-              dev.fov = parseInt(e.target.value) || 75;
-              document.getElementById('insp-fov-val').textContent = dev.fov + '°';
-              renderFOV(); scheduleAutoSave(false);
-            };
+            if (angEl) {
+              angEl.oninput = (e) => {
+                dev.angle = parseInt(e.target.value) || 0;
+                document.getElementById('insp-angle-val').textContent = dev.angle + '°';
+                renderDevices(); renderFOV(); scheduleAutoSave(false);
+              };
+            }
+            if (fovEl) {
+              fovEl.oninput = (e) => {
+                dev.fov = parseInt(e.target.value) || 75;
+                document.getElementById('insp-fov-val').textContent = dev.fov + '°';
+                renderFOV(); scheduleAutoSave(false);
+              };
+            }
+            const rangeEl = document.getElementById('insp-dev-fov-range');
+            if (rangeEl) {
+              bindSliderHistory(rangeEl);
+              rangeEl.oninput = (e) => {
+                const mVal = Math.max(3, Math.min(35, parseFloat(e.target.value) || 11.5));
+                dev.fovRange = Math.round(mVal * PX_PER_METER);
+                const rv = document.getElementById('insp-fov-range-val');
+                if (rv) rv.textContent = `${+mVal.toFixed(1)} m.`;
+                renderFOV(); scheduleAutoSave(false);
+              };
+            }
             const scaleEl = document.getElementById('insp-cam-scale');
             if (scaleEl) {
               bindSliderHistory(scaleEl);
@@ -2755,12 +3176,15 @@
             if (btnCamSetDef) {
               btnCamSetDef.onclick = () => {
                 pushHistory();
-                state.defaultCameraScale = getCameraScale(dev);
+                const sc = getDeviceScale(dev);
+                if (!state.defaultDeviceScales) state.defaultDeviceScales = {};
+                state.defaultDeviceScales[dev.type] = sc;
+                state.defaultCameraScale = sc;
                 dev.scale = null;
                 renderDevices(); renderLeftPanel(); renderInspector(); scheduleAutoSave(true);
               };
             }
-          } else if (dev.type === 'switch' || dev.type === 'nvr') {
+          } else if (dev.type === 'switch' || dev.type === 'nvr' || dev.type === 'monitor' || dev.type === 'poe_extender' || dev.type === 'pc' || dev.type === 'router') {
             const angEl = document.getElementById('insp-dev-angle');
             if (angEl) {
               angEl.onpointerdown = () => { if (!angEl.dataset.histSaved) { pushHistory(); angEl.dataset.histSaved = '1'; } };
@@ -2778,6 +3202,35 @@
                 pushHistory();
                 dev.angle = ((dev.angle || 0) + 90) % 360;
                 renderDevices(); renderCables(); renderHandles(); renderInspector(); scheduleAutoSave(true);
+              };
+            }
+            const devScaleEl = document.getElementById('insp-dev-scale');
+            if (devScaleEl) {
+              devScaleEl.onpointerdown = () => { if (!devScaleEl.dataset.histSaved) { pushHistory(); devScaleEl.dataset.histSaved = '1'; } };
+              devScaleEl.onchange = () => { delete devScaleEl.dataset.histSaved; scheduleAutoSave(true); };
+              devScaleEl.oninput = (e) => {
+                dev.scale = parseFloat(e.target.value) || 1.0;
+                const sv = document.getElementById('insp-dev-scale-val');
+                if (sv) sv.textContent = `${dev.scale.toFixed(2)}x`;
+                renderDevices(); renderCables(); renderHandles(); scheduleAutoSave(false);
+              };
+            }
+            const btnDevScReset = document.getElementById('btn-dev-scale-reset');
+            if (btnDevScReset) {
+              btnDevScReset.onclick = () => {
+                pushHistory();
+                dev.scale = null;
+                renderDevices(); renderCables(); renderHandles(); renderInspector(); scheduleAutoSave(true);
+              };
+            }
+            const btnDevScSetDef = document.getElementById('btn-dev-scale-set-def');
+            if (btnDevScSetDef) {
+              btnDevScSetDef.onclick = () => {
+                pushHistory();
+                if (!state.defaultDeviceScales) state.defaultDeviceScales = {};
+                state.defaultDeviceScales[dev.type] = getDeviceScale(dev);
+                dev.scale = null;
+                renderDevices(); renderCables(); renderHandles(); renderLeftPanel(); renderInspector(); scheduleAutoSave(true);
               };
             }
           }
@@ -2973,6 +3426,9 @@
         let extraHtml = '';
         if (st.type === 'wall') {
           const lenM = toMeters(Math.hypot(st.x2 - st.x1, st.y2 - st.y1));
+          const wDef = (WALL_STYLES[st.wallStyle] || WALL_STYLES.solid).width;
+          const curW = (Number.isFinite(st.width) && st.width > 0) ? st.width : wDef;
+          const curWM = toMeters(curW);
           extraHtml = `
             <div id="insp-st-metric" class="cad-card border p-2 rounded-md font-mono-num" style="color: var(--accent-text);">ความยาวเส้น: ${lenM} m.</div>
             <div class="space-y-1">
@@ -2980,6 +3436,16 @@
               <select id="insp-st-wstyle" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">
                 ${Object.entries(WALL_STYLES).map(([k, v]) => `<option value="${k}" ${st.wallStyle === k ? 'selected' : ''}>${v.label}</option>`).join('')}
               </select>
+            </div>
+            <div class="cad-card border rounded-md p-2 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-dim">ความหนาเส้นกำแพง (m.)</span>
+                ${isEditable && st.width ? `<button id="btn-wall-w-reset" type="button" class="text-[10px] hover:underline" style="color: var(--accent-text);">ค่าเริ่มต้น</button>` : `<span class="text-[10px] text-dim">${st.width ? 'กำหนดเอง' : 'ค่าเริ่มต้น'}</span>`}
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="insp-wall-w" type="range" min="0.05" max="2.5" step="0.05" value="${curWM}" ${isEditable ? '' : 'disabled'} class="flex-1 cad-slider" />
+                <input id="insp-wall-w-num" type="number" min="0.05" max="3.0" step="0.05" value="${curWM}" ${isEditable ? '' : 'disabled'} class="cad-input w-16 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
+              </div>
             </div>
             <div class="space-y-1">
               <label class="text-dim">ป้ายชื่อกำกับ</label>
@@ -3173,7 +3639,12 @@
                 <input id="insp-pillar-h" type="number" step="0.2" min="0.4" max="20" value="${toMeters(ph)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
             </div>
-            ${isEditable ? `<div class="text-[11px] text-dim"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ลากจุดมุมขวาล่างของเสาบนผังเพื่อปรับขนาดอิสระ (กด Shift เพื่อคงสัดส่วน)</div>` : ''}
+            ${isEditable ? `
+              <button id="btn-pillar-set-def" type="button" class="cad-btn w-full py-1 rounded text-[11px] flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-thumbtack"></i> ตั้งขนาด/รูปทรงนี้เป็นค่าเริ่มต้น
+              </button>
+              <div class="text-[11px] text-dim"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ลากจุดมุมขวาล่างของเสาบนผังเพื่อปรับขนาดอิสระ (กด Shift เพื่อคงสัดส่วน)</div>
+            ` : ''}
           `;
         } else if (st.type === 'text') {
           extraHtml = `
@@ -3184,6 +3655,18 @@
             <div class="space-y-1">
               <label class="text-dim">ขนาดตัวอักษร</label>
               <input id="insp-st-fsize" type="number" min="10" max="48" value="${st.fontSize || 15}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
+            </div>
+            <div class="cad-card border p-2.5 rounded-md space-y-2">
+              <div class="flex justify-between">
+                <label class="text-dim">องศาการหมุนป้ายชื่อ (0–360°)</label>
+                <span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span>
+              </div>
+              <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+              ${isEditable ? `
+                <button id="btn-text-rot-90" type="button" class="cad-btn w-full py-1 rounded text-[11px] flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-rotate-right"></i> หมุนเพิ่ม 90°
+                </button>
+              ` : ''}
             </div>
           `;
         }
@@ -3213,7 +3696,30 @@
           bindStText('insp-st-label', 'label');
           bindStText('insp-st-text', 'text');
 
-          if (document.getElementById('insp-st-wstyle')) document.getElementById('insp-st-wstyle').onchange = (e) => { pushHistory(); st.wallStyle = e.target.value; renderStructure(); scheduleAutoSave(true); };
+          if (document.getElementById('insp-st-wstyle')) document.getElementById('insp-st-wstyle').onchange = (e) => { pushHistory(); st.wallStyle = e.target.value; renderStructure(); renderInspector(); scheduleAutoSave(true); };
+          const wallWRange = document.getElementById('insp-wall-w');
+          const wallWNum = document.getElementById('insp-wall-w-num');
+          if (wallWRange && wallWNum) {
+            wallWRange.onpointerdown = () => { if (!wallWRange.dataset.histSaved) { pushHistory(); wallWRange.dataset.histSaved = '1'; } };
+            wallWRange.onchange = () => { delete wallWRange.dataset.histSaved; renderInspector(); scheduleAutoSave(true); };
+            wallWRange.oninput = (e) => {
+              const mVal = Math.max(0.05, Math.min(3.0, parseFloat(e.target.value) || 0.4));
+              st.width = +(mVal * PX_PER_METER).toFixed(2);
+              wallWNum.value = +mVal.toFixed(2);
+              renderStructure(); scheduleAutoSave(false);
+            };
+            wallWNum.onchange = (e) => {
+              pushHistory();
+              const mVal = Math.max(0.05, Math.min(3.0, parseFloat(e.target.value) || 0.4));
+              st.width = +(mVal * PX_PER_METER).toFixed(2);
+              wallWRange.value = Math.min(2.5, +mVal.toFixed(2));
+              renderStructure(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
+          const btnWallWReset = document.getElementById('btn-wall-w-reset');
+          if (btnWallWReset) {
+            btnWallWReset.onclick = () => { pushHistory(); st.width = null; renderStructure(); renderInspector(); scheduleAutoSave(true); };
+          }
           if (document.getElementById('insp-st-zstyle')) document.getElementById('insp-st-zstyle').onchange = (e) => { pushHistory(); st.zoneStyle = e.target.value; renderStructure(); scheduleAutoSave(true); };
           if (document.getElementById('btn-pop-poly-pt')) document.getElementById('btn-pop-poly-pt').onclick = () => { pushHistory(); st.points.pop(); renderStructure(); renderHandles(); renderInspector(); scheduleAutoSave(true); };
           if (document.getElementById('insp-st-w')) {
@@ -3247,12 +3753,35 @@
             };
             document.getElementById('insp-pillar-h').onchange = (e) => {
               pushHistory();
-              st.height = Math.max(4, toPx(e.target.value) || 24);
+              st.height = Math.max(2, +(parseFloat(e.target.value || 2.4) * PX_PER_METER).toFixed(2));
               st.size = Math.round(((st.width || st.size || 24) + st.height) / 2);
               renderStructure(); renderHandles(); scheduleAutoSave(true);
             };
           }
+          const btnPillarSetDef = document.getElementById('btn-pillar-set-def');
+          if (btnPillarSetDef) {
+            btnPillarSetDef.onclick = () => {
+              state.defaultPillarWidth = st.width || st.size || 24;
+              state.defaultPillarHeight = st.height || st.size || 24;
+              state.defaultPillarShape = st.shape === 'circle' ? 'circle' : 'rect';
+              renderLeftPanel();
+              scheduleAutoSave(true);
+              showModal({
+                title: 'ตั้งค่าเริ่มต้นเสาเรียบร้อย',
+                desc: `เสาใหม่จะมีขนาด ${toMeters(state.defaultPillarWidth)} × ${toMeters(state.defaultPillarHeight)} m. (${state.defaultPillarShape === 'circle' ? 'เสาต้นกลม' : 'เสาสี่เหลี่ยม'})`,
+                showCancel: false
+              });
+            };
+          }
           if (document.getElementById('insp-st-fsize')) document.getElementById('insp-st-fsize').onchange = (e) => { pushHistory(); st.fontSize = Math.max(10, parseInt(e.target.value) || 15); renderStructure(); scheduleAutoSave(true); };
+          const btnTextRot90 = document.getElementById('btn-text-rot-90');
+          if (btnTextRot90) {
+            btnTextRot90.onclick = () => {
+              pushHistory();
+              st.angle = ((st.angle || 0) + 90) % 360;
+              renderStructure(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
           document.getElementById('btn-dup-st').onclick = () => duplicateSelected();
           document.getElementById('btn-del-st').onclick = () => deleteSelectedItem();
         }
@@ -3419,11 +3948,13 @@
       });
 
       layer.innerHTML = sorted.map(st => {
+        if (!isStructLayerVisible(st)) return '';
         if (st.zoneStyle === 'restricted' && !state.visibility.restricted) return '';
         if (st.type === 'dimension' && !state.visibility.dimensions) return '';
 
         const isSel = state.selectedId === st.id;
-        const cls = isStructMode ? 'struct-editable' : '';
+        const isLocked = isStructLayerLocked(st);
+        const cls = isLocked ? 'pointer-events-none' : (isStructMode ? 'struct-editable' : '');
 
         if (st.type === 'zone') {
           const z = ZONE_STYLES[st.zoneStyle] || ZONE_STYLES.building;
@@ -3464,8 +3995,8 @@
               const pw = Math.max(30, txt.length * 5.2 + 8);
               return `
                 <g transform="translate(${mx}, ${my}) rotate(${ang})" class="pointer-events-none">
-                  <rect x="${-pw / 2}" y="-6.5" width="${pw}" height="12" rx="2" fill="${canvasBg}" fill-opacity="0.88" stroke="${dimCol}" stroke-width="0.65" />
-                  <text x="0" y="2.2" text-anchor="middle" fill="${dimCol}" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
+                  <rect x="${-pw / 2}" y="-17.5" width="${pw}" height="12" rx="2" fill="${canvasBg}" fill-opacity="0.92" stroke="${dimCol}" stroke-width="0.65" />
+                  <text x="0" y="-8.8" text-anchor="middle" fill="${dimCol}" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
                 </g>
               `;
             }).join('');
@@ -3482,15 +4013,18 @@
           const stroke = isSel ? selStroke : (isDay ? w.strokeDay : w.strokeNight);
           const mx = (st.x1 + st.x2) / 2;
           const my = (st.y1 + st.y2) / 2;
-          const drawW = isSel ? w.width + 1 : w.width;
+          const baseW = (Number.isFinite(st.width) && st.width > 0) ? st.width : w.width;
+          const drawW = baseW;
+          const wallHitW = Math.max(baseW + 2, +(5 / Math.max(0.5, state.viewport.scale || 1)).toFixed(2));
           let fenceCapsSvg = '';
           if (st.wallStyle === 'fence') {
             const dx = st.x2 - st.x1;
             const dy = st.y2 - st.y1;
             const len = Math.hypot(dx, dy);
             if (len > 0) {
-              const nx = (-dy / len) * 6.5;
-              const ny = (dx / len) * 6.5;
+              const capHalf = Math.max(6, baseW * 2.1);
+              const nx = (-dy / len) * capHalf;
+              const ny = (dx / len) * capHalf;
               fenceCapsSvg = `
                 <line x1="${(st.x1 - nx).toFixed(2)}" y1="${(st.y1 - ny).toFixed(2)}" x2="${(st.x1 + nx).toFixed(2)}" y2="${(st.y1 + ny).toFixed(2)}" stroke="${stroke}" stroke-width="${drawW}" stroke-linecap="round" />
                 <line x1="${(st.x2 - nx).toFixed(2)}" y1="${(st.y2 - ny).toFixed(2)}" x2="${(st.x2 + nx).toFixed(2)}" y2="${(st.y2 + ny).toFixed(2)}" stroke="${stroke}" stroke-width="${drawW}" stroke-linecap="round" />
@@ -3499,7 +4033,7 @@
           }
           return `
             <g data-st-id="${st.id}" class="${cls}">
-              <line x1="${st.x1}" y1="${st.y1}" x2="${st.x2}" y2="${st.y2}" stroke="transparent" stroke-width="18" />
+              <line x1="${st.x1}" y1="${st.y1}" x2="${st.x2}" y2="${st.y2}" stroke="transparent" stroke-width="${wallHitW}" />
               <line x1="${st.x1}" y1="${st.y1}" x2="${st.x2}" y2="${st.y2}"
                     stroke="${stroke}" stroke-width="${drawW}" stroke-dasharray="${w.dash}" stroke-linecap="round" />
               ${fenceCapsSvg}
@@ -3623,9 +4157,13 @@
             </g>
           `;
         } else if (st.type === 'text') {
+          const fs = st.fontSize || 15;
+          const tw = Math.max(36, Math.ceil(estimateTextWidth(st.text, fs * 0.62) + 16));
+          const th = fs + 10;
           return `
-            <g data-st-id="${st.id}" class="${cls}">
-              <text x="${st.x}" y="${st.y}" text-anchor="middle" fill="${isSel ? selStroke : (isDay ? '#262420' : '#d6d1c7')}" font-size="${st.fontSize || 15}" font-weight="600">${escapeHtml(st.text)}</text>
+            <g data-st-id="${st.id}" transform="translate(${st.x}, ${st.y}) rotate(${st.angle || 0})" class="${cls}">
+              <rect x="${-tw / 2}" y="${-fs}" width="${tw}" height="${th}" rx="3" fill="transparent" />
+              <text x="0" y="0" text-anchor="middle" fill="${isSel ? selStroke : (isDay ? '#262420' : '#d6d1c7')}" font-size="${fs}" font-weight="600">${escapeHtml(st.text)}</text>
             </g>
           `;
         }
@@ -3640,6 +4178,7 @@
       const selStroke = isDay ? '#8a6d46' : '#c9ae87';
 
       const anchorMap = computePortAnchorMap();
+      const hitW = Math.max(2.2, +(4.5 / Math.max(0.5, state.viewport.scale || 1)).toFixed(2));
       layer.innerHTML = state.cables.map(c => {
         const pts = getCablePoints(c, anchorMap);
         if (pts.length < 2) return '';
@@ -3647,7 +4186,7 @@
         const cabColor = getCableColor(c);
         const baseW = getCableWidth(c);
         const isSel = state.selectedId === c.id;
-        const drawW = isSel ? baseW + 1.2 : baseW;
+        const drawW = baseW;
         const strokeCol = isSel ? selStroke : cabColor;
         const ptsAttr = pts.map(p => `${p.x},${p.y}`).join(' ');
 
@@ -3659,7 +4198,7 @@
 
         return `
           <g data-cab-id="${c.id}" class="cursor-pointer">
-            <polyline points="${ptsAttr}" fill="none" stroke="transparent" stroke-width="${Math.max(12, drawW + 10)}" />
+            <polyline points="${ptsAttr}" fill="none" stroke="transparent" stroke-width="${Math.max(hitW, drawW + 1.5)}" />
             ${cableLinesSvg}
           </g>
         `;
@@ -3669,8 +4208,14 @@
     function renderFOV() {
       const layer = document.getElementById('layer-fov');
       if (!state.visibility.fov) { layer.innerHTML = ''; return; }
-      layer.innerHTML = state.devices.filter(d => d.type === 'camera' && d.status !== 'offline').map(cam => {
-        const radius = 115;
+      layer.innerHTML = state.devices.filter(d => (d.type === 'camera' || d.type === 'dome_camera') && d.status !== 'offline').map(cam => {
+        const radius = (Number.isFinite(cam.fovRange) && cam.fovRange >= 20) ? cam.fovRange : 115;
+        if (cam.type === 'dome_camera' && cam.fovMode === '360') {
+          return `
+            <circle cx="${cam.x}" cy="${cam.y}" r="${radius}"
+                    fill="url(#fov-grad-360)" stroke="rgba(156, 163, 175, 0.34)" stroke-width="1" stroke-dasharray="4,3" class="pointer-events-none" />
+          `;
+        }
         const fov = Math.max(5, Math.min(359, Number.isFinite(cam.fov) ? cam.fov : 75));
         const angle = Number.isFinite(cam.angle) ? cam.angle : 0;
         const halfFov = fov / 2;
@@ -3845,10 +4390,31 @@
               <circle cx="-5.2" cy="0" r="2.1" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.9" />
             </g>
           `;
-        } else if (d.type === 'nvr') {
-          imgPos = { x: -12, y: -10 };
+        } else if (d.type === 'dome_camera') {
+          const sc = getCameraScale(d);
+          hitR = Math.max(12, +(14 * sc).toFixed(1));
+          selR = Math.max(11, +(13 * sc).toFixed(1));
+          imgPos = { x: +(-10 * sc).toFixed(1), y: +(-9.5 * sc).toFixed(1) };
+          const domeOuter = isDay ? '#3f434a' : '#525866';
+          const domeInner = isDay ? '#1f2329' : '#262b33';
+          const is360 = d.fovMode === '360';
           shapeSvg = `
-            <g transform="rotate(${d.angle || 0})">
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <circle cx="0" cy="0" r="7.5" fill="${domeOuter}" stroke="${outlineBg}" stroke-width="1.2" />
+              <circle cx="${is360 ? 0 : 1.4}" cy="0" r="4.1" fill="${domeInner}" stroke="#9ca3af" stroke-width="0.7" />
+              ${is360
+                ? `<circle cx="0" cy="0" r="5.9" fill="none" stroke="#d1d5db" stroke-width="0.7" stroke-dasharray="2,1.5" />`
+                : `<polygon points="5.2,-2.2 8.2,0 5.2,2.2" fill="#d1d5db" />`}
+              <circle cx="${is360 ? 0 : -4.8}" cy="0" r="1.9" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.8" />
+            </g>
+          `;
+        } else if (d.type === 'nvr') {
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-12 * sc).toFixed(1), y: +(-10 * sc).toFixed(1) };
+          shapeSvg = `
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
               <rect x="-10" y="-7.5" width="20" height="15" rx="2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
               <line x1="-6.5" y1="-2.5" x2="6.5" y2="-2.5" stroke="#f5ead8" stroke-width="1.2" />
               <line x1="-6.5" y1="1.5" x2="6.5" y2="1.5" stroke="#f5ead8" stroke-width="1.2" />
@@ -3856,15 +4422,77 @@
             </g>
           `;
         } else if (d.type === 'switch') {
-          imgPos = { x: -12, y: -9.5 };
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-12 * sc).toFixed(1), y: +(-9.5 * sc).toFixed(1) };
           shapeSvg = `
-            <g transform="rotate(${d.angle || 0})">
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
               <rect x="-10" y="-6.5" width="20" height="13" rx="2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
               <rect x="-6.8" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
               <rect x="-2.8" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
               <rect x="1.2" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
               <rect x="5.2" y="-2.4" width="2.6" height="2.6" fill="#d9efe9" />
               <circle cx="0" cy="3.4" r="2.2" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.9" />
+            </g>
+          `;
+        } else if (d.type === 'poe_extender') {
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(14 * sc).toFixed(1));
+          selR = Math.max(11, +(13 * sc).toFixed(1));
+          imgPos = { x: +(-11 * sc).toFixed(1), y: +(-9 * sc).toFixed(1) };
+          shapeSvg = `
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <rect x="-9" y="-6" width="18" height="12" rx="2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
+              <rect x="-7.2" y="-2" width="2.8" height="4" rx="0.5" fill="#e0d9fa" />
+              <rect x="4.4" y="-2" width="2.8" height="4" rx="0.5" fill="#e0d9fa" />
+              <polygon points="0.8,-4.2 -2.2,0.5 0.2,0.5 -0.8,4.2 2.4,-0.5 0,-0.5" fill="#fde047" />
+              <circle cx="0" cy="4.2" r="1.7" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.7" />
+            </g>
+          `;
+        } else if (d.type === 'router') {
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-12 * sc).toFixed(1), y: +(-11 * sc).toFixed(1) };
+          shapeSvg = `
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <line x1="-5.5" y1="-4.5" x2="-7.5" y2="-10" stroke="${meta.color}" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="5.5" y1="-4.5" x2="7.5" y2="-10" stroke="${meta.color}" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M -3 -8.5 A 4.2 4.2 0 0 1 3 -8.5" fill="none" stroke="#86efac" stroke-width="1.1" stroke-linecap="round" />
+              <rect x="-10" y="-5" width="20" height="10.5" rx="2.2" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
+              <circle cx="-5.5" cy="0.2" r="1.1" fill="#d1fae5" />
+              <circle cx="-2.2" cy="0.2" r="1.1" fill="#d1fae5" />
+              <circle cx="5.5" cy="0.2" r="2.0" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.8" />
+            </g>
+          `;
+        } else if (d.type === 'pc') {
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-12 * sc).toFixed(1), y: +(-10.5 * sc).toFixed(1) };
+          shapeSvg = `
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <rect x="-10" y="-7" width="14.5" height="10.5" rx="1.4" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.1" />
+              <rect x="-8.4" y="-5.4" width="11.3" height="7.2" rx="0.6" fill="${isDay ? '#1e293b' : '#0f172a'}" />
+              <line x1="-2.8" y1="3.5" x2="-2.8" y2="6.2" stroke="${meta.color}" stroke-width="1.8" />
+              <line x1="-6.2" y1="6.4" x2="0.6" y2="6.4" stroke="${meta.color}" stroke-width="1.5" stroke-linecap="round" />
+              <rect x="5.4" y="-6.5" width="5.2" height="13" rx="1" fill="${isDay ? '#2e4e61' : '#4a758c'}" stroke="${outlineBg}" stroke-width="1" />
+              <circle cx="8" cy="3.4" r="1.7" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.7" />
+            </g>
+          `;
+        } else if (d.type === 'monitor') {
+          const sc = getDeviceScale(d);
+          hitR = Math.max(12, +(15 * sc).toFixed(1));
+          selR = Math.max(11, +(14 * sc).toFixed(1));
+          imgPos = { x: +(-12 * sc).toFixed(1), y: +(-10.5 * sc).toFixed(1) };
+          shapeSvg = `
+            <g transform="rotate(${d.angle || 0}) scale(${sc})">
+              <rect x="-10" y="-7.5" width="20" height="12.5" rx="1.6" fill="${meta.color}" stroke="${outlineBg}" stroke-width="1.2" />
+              <rect x="-8" y="-5.6" width="16" height="8.4" rx="0.8" fill="${isDay ? '#1e293b' : '#0f172a'}" />
+              <line x1="0" y1="5" x2="0" y2="8" stroke="${meta.color}" stroke-width="2.2" />
+              <line x1="-4.5" y1="8.2" x2="4.5" y2="8.2" stroke="${meta.color}" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="6.6" cy="3.6" r="1.8" fill="${statusColor}" stroke="${outlineBg}" stroke-width="0.8" />
             </g>
           `;
         }
@@ -3924,6 +4552,24 @@
       `;
     }
 
+    function svgDeletePointBadge(attrs, x, y) {
+      const inv = 1 / Math.max(0.35, state.viewport.scale || 1);
+      const bx = +(x + 12 * inv).toFixed(2);
+      const by = +(y - 12 * inv).toFixed(2);
+      const r = +(7.5 * inv).toFixed(2);
+      const tr = +(13 * inv).toFixed(2);
+      const d = +(2.8 * inv).toFixed(2);
+      const sw = +(1.6 * inv).toFixed(2);
+      return `
+        <g class="cursor-pointer">
+          <circle ${attrs} cx="${bx}" cy="${by}" r="${tr}" fill="transparent" />
+          <circle ${attrs} cx="${bx}" cy="${by}" r="${r}" fill="#c75650" stroke="#ffffff" stroke-width="${+(1.4 * inv).toFixed(2)}" />
+          <line ${attrs} x1="${bx - d}" y1="${by - d}" x2="${bx + d}" y2="${by + d}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" />
+          <line ${attrs} x1="${bx + d}" y1="${by - d}" x2="${bx - d}" y2="${by + d}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" />
+        </g>
+      `;
+    }
+
     function renderHandles() {
       const layer = document.getElementById('layer-handles');
       if (!state.selectedId) { layer.innerHTML = ''; return; }
@@ -3963,8 +4609,12 @@
             const next = st.points[(idx + 1) % st.points.length];
             const mx = (p.x + next.x) / 2;
             const my = (p.y + next.y) / 2;
+            const isSelPt = interaction.selectedHandle && interaction.selectedHandle.kind === 'poly' && interaction.selectedHandle.idx === idx;
             html += svgTouchHandle(`data-add-poly-idx="${idx}"`, mx, my, accent, '#ffffff', 'add-handle', 4.5);
-            html += svgTouchHandle(`data-poly-idx="${idx}"`, p.x, p.y, '#ffffff', accent, 'drag-handle', 6);
+            html += svgTouchHandle(`data-poly-idx="${idx}"`, p.x, p.y, isSelPt ? '#c75650' : '#ffffff', isSelPt ? '#ffffff' : accent, 'drag-handle', isSelPt ? 6.8 : 6);
+            if (isSelPt && st.points.length > 3) {
+              html += svgDeletePointBadge(`data-del-poly-idx="${idx}"`, p.x, p.y);
+            }
           });
           layer.innerHTML = html;
           return;
@@ -3984,7 +4634,11 @@
           html += svgTouchHandle(`data-add-wp-idx="${i}"`, mx, my, accent, '#ffffff', 'add-handle', 3.5);
         }
         (cable.waypoints || []).forEach((wp, idx) => {
-          html += svgTouchHandle(`data-wp-idx="${idx}"`, wp.x, wp.y, '#ffffff', '#a855f7', 'drag-handle', 4.8);
+          const isSelPt = interaction.selectedHandle && interaction.selectedHandle.kind === 'wp' && interaction.selectedHandle.idx === idx;
+          html += svgTouchHandle(`data-wp-idx="${idx}"`, wp.x, wp.y, isSelPt ? '#c75650' : '#ffffff', isSelPt ? '#ffffff' : '#a855f7', 'drag-handle', isSelPt ? 5.8 : 4.8);
+          if (isSelPt) {
+            html += svgDeletePointBadge(`data-del-wp-idx="${idx}"`, wp.x, wp.y);
+          }
         });
         layer.innerHTML = html;
         return;
@@ -3993,10 +4647,39 @@
       layer.innerHTML = '';
     }
 
+    function renderOsnapMarkerSvg() {
+      const pt = interaction.osnapPoint;
+      if (!pt || !pt.snapped) return '';
+      const inv = 1 / Math.max(0.4, state.viewport.scale || 1);
+      const r = +(5.5 * inv).toFixed(2);
+      const sw = +(1.6 * inv).toFixed(2);
+      if (pt.kind === 'mid') {
+        return `<polygon points="${pt.x},${(pt.y - r * 1.15).toFixed(2)} ${(pt.x - r).toFixed(2)},${(pt.y + r * 0.85).toFixed(2)} ${(pt.x + r).toFixed(2)},${(pt.y + r * 0.85).toFixed(2)}" fill="none" stroke="#22c55e" stroke-width="${sw}" class="pointer-events-none" />`;
+      }
+      return `<rect x="${(pt.x - r).toFixed(2)}" y="${(pt.y - r).toFixed(2)}" width="${(r * 2).toFixed(2)}" height="${(r * 2).toFixed(2)}" fill="none" stroke="#22c55e" stroke-width="${sw}" class="pointer-events-none" />`;
+    }
+
+    function renderTypedLengthBadgeSvg(x, y) {
+      if (!interaction.typedLength) return '';
+      const inv = 1 / Math.max(0.4, state.viewport.scale || 1);
+      const txt = `พิมพ์ระยะ: ${interaction.typedLength} m. ↵`;
+      const pw = Math.max(90, txt.length * 5.8 + 14) * inv;
+      const ph = 18 * inv;
+      const fs = 10 * inv;
+      const by = y - 28 * inv;
+      return `
+        <g class="pointer-events-none">
+          <rect x="${(x - pw / 2).toFixed(2)}" y="${(by - ph / 2).toFixed(2)}" width="${pw.toFixed(2)}" height="${ph.toFixed(2)}" rx="${(3 * inv).toFixed(2)}" fill="#14532d" stroke="#4ade80" stroke-width="${(1.1 * inv).toFixed(2)}" />
+          <text x="${x.toFixed(2)}" y="${(by + 3.5 * inv).toFixed(2)}" text-anchor="middle" fill="#f0fdf4" font-size="${fs.toFixed(2)}" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(txt)}</text>
+        </g>
+      `;
+    }
+
     function renderLivePreview() {
       const layer = document.getElementById('layer-preview');
       const isDay = state.theme === 'day';
       const accent = isDay ? '#8a6d46' : '#c9ae87';
+      const osnapSvg = renderOsnapMarkerSvg();
 
       if (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0) {
         const pts = interaction.polyPoints;
@@ -4007,21 +4690,33 @@
         const inv = 1 / Math.max(0.4, state.viewport.scale || 1);
         const segLabels = allPts.slice(0, -1).map((p, i) => {
           const next = allPts[i + 1];
-          const segLen = Math.hypot(next.x - p.x, next.y - p.y);
+          const dx = next.x - p.x;
+          const dy = next.y - p.y;
+          const segLen = Math.hypot(dx, dy);
           if (segLen < 8) return '';
           const mx = (p.x + next.x) / 2;
           const my = (p.y + next.y) / 2;
+          // Offset perpendicular to edge so vertex dots & line never cover the distance label
+          const nx = -dy / segLen;
+          const ny = dx / segLen;
+          const off = 15 * inv;
+          const lx = mx + nx * off;
+          const ly = my + ny * off;
           const txt = `${toMeters(segLen)} m.`;
-          const pw = Math.max(40, txt.length * 5.8 + 10);
+          const pw = Math.max(38, txt.length * 5.6 + 10) * inv;
+          const ph = 13.5 * inv;
+          const fs = 9.2 * inv;
           return `
-            <rect x="${mx - pw / 2}" y="${my - 15}" width="${pw}" height="14" rx="2.5" fill="#1c1b18" stroke="${accent}" stroke-width="0.9" />
-            <text x="${mx}" y="${my - 5.5}" text-anchor="middle" fill="#faf9f6" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
+            <rect x="${(lx - pw / 2).toFixed(2)}" y="${(ly - ph / 2).toFixed(2)}" width="${pw.toFixed(2)}" height="${ph.toFixed(2)}" rx="${(2.5 * inv).toFixed(2)}" fill="#1c1b18" stroke="${accent}" stroke-width="${(0.85 * inv).toFixed(2)}" />
+            <text x="${lx.toFixed(2)}" y="${(ly + 3.2 * inv).toFixed(2)}" text-anchor="middle" fill="#faf9f6" font-size="${fs.toFixed(2)}" font-family="JetBrains Mono, monospace" font-weight="600">${txt}</text>
           `;
         }).join('');
         layer.innerHTML = `
           <polygon points="${ptsStr}" fill="${isDay ? z.fillDay : z.fillNight}" stroke="${accent}" stroke-width="${+(2 * inv).toFixed(2)}" stroke-dasharray="5,3" />
-          ${pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${+((i === 0 ? 6.5 : 4.2) * inv).toFixed(2)}" fill="${i === 0 ? '#2e7d5b' : '#ffffff'}" stroke="#141413" stroke-width="${+(1.4 * inv).toFixed(2)}" />`).join('')}
+          ${pts.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${+((i === 0 ? 5.5 : 3.8) * inv).toFixed(2)}" fill="${i === 0 ? '#2e7d5b' : '#ffffff'}" stroke="#141413" stroke-width="${+(1.3 * inv).toFixed(2)}" />`).join('')}
           ${segLabels}
+          ${renderTypedLengthBadgeSvg(cursor.x, cursor.y)}
+          ${osnapSvg}
         `;
         return;
       }
@@ -4034,16 +4729,17 @@
         const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
         const cabW = getCableWidth({ type: state.cableType });
         const cabColor = getCableTypeColor(state.cableType);
+        const inv = 1 / Math.max(0.4, state.viewport.scale || 1);
         layer.innerHTML = `
           <polyline points="${ptsStr}" fill="none" stroke="${cabColor}" stroke-width="${cabW}" stroke-dasharray="${state.cableIsMain ? '' : '6,4'}" />
           ${state.cableIsMain ? `<polyline points="${ptsStr}" fill="none" stroke="#ffffff" stroke-width="${Math.max(0.6, +(cabW * 0.88).toFixed(2))}" stroke-dasharray="6,6" stroke-linecap="butt" />` : ''}
-          ${interaction.cableWaypoints.map(wp => `<circle cx="${wp.x}" cy="${wp.y}" r="3.5" fill="#ffffff" stroke="${cabColor}" stroke-width="1.6" />`).join('')}
+          ${interaction.cableWaypoints.map(wp => `<circle cx="${wp.x}" cy="${wp.y}" r="${+(3.5 * inv).toFixed(2)}" fill="#ffffff" stroke="${cabColor}" stroke-width="${+(1.5 * inv).toFixed(2)}" />`).join('')}
         `;
         return;
       }
 
       if (!interaction.isDrawing || !interaction.drawStart || !interaction.drawCurrent) {
-        layer.innerHTML = '';
+        layer.innerHTML = osnapSvg;
         return;
       }
       const p1 = interaction.drawStart;
@@ -4057,6 +4753,8 @@
           <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${accent}" stroke-width="${state.tool === 'wall' ? 4 : 1.5}" stroke-dasharray="6,4" />
           <rect x="${mx - 28}" y="${my - 23}" width="56" height="17" rx="2.5" fill="#1c1b18" stroke="${accent}" />
           <text x="${mx}" y="${my - 11}" text-anchor="middle" fill="#faf9f6" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="600">${distM} m.</text>
+          ${renderTypedLengthBadgeSvg(p2.x, p2.y)}
+          ${osnapSvg}
         `;
       } else if (state.tool === 'zone' || state.tool === 'stairs') {
         const x = Math.min(p1.x, p2.x);
@@ -4066,19 +4764,26 @@
         layer.innerHTML = `
           <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(138,109,70,0.1)" stroke="${accent}" stroke-width="2" stroke-dasharray="6,4" />
           <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" fill="${accent}" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600">${toMeters(w)} m. × ${toMeters(h)} m.</text>
+          ${osnapSvg}
         `;
       }
     }
 
     function updateStats() {
-      const cams = state.devices.filter(d => d.type === 'camera').length;
+      const cams = state.devices.filter(d => d.type === 'camera' || d.type === 'dome_camera').length;
       const nvrs = state.devices.filter(d => d.type === 'nvr').length;
-      const sws = state.devices.filter(d => d.type === 'switch').length;
+      const sws = state.devices.filter(d => d.type === 'switch' || d.type === 'router').length;
+      const poes = state.devices.filter(d => d.type === 'poe_extender').length;
+      const mons = state.devices.filter(d => d.type === 'monitor' || d.type === 'pc').length;
       const flName = getActiveFloor().name;
       document.getElementById('stat-total-devices').textContent = `${flName} • ${state.devices.length} รายการ`;
       document.getElementById('stat-cam').textContent = cams;
       document.getElementById('stat-nvr').textContent = nvrs;
       document.getElementById('stat-sw').textContent = sws;
+      const poeEl = document.getElementById('stat-poe');
+      if (poeEl) poeEl.textContent = poes;
+      const monEl = document.getElementById('stat-mon');
+      if (monEl) monEl.textContent = mons;
 
       let totalM = 0;
       state.cables.forEach(c => { totalM += calcCableLengthMeters(c); });
@@ -4104,8 +4809,103 @@
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !isTyping) { e.preventDefault(); redo(); }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && !isTyping) { e.preventDefault(); duplicateSelected(); }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); flushSaveToDB(true); }
+
+        // Dynamic Input: type exact length in meters while drawing wall, dimension, or free polygon
+        const isTypingLineLen = !isTyping && (
+          (interaction.isDrawing && (state.tool === 'wall' || state.tool === 'dimension')) ||
+          (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0)
+        );
+        if (isTypingLineLen) {
+          if (/^[0-9.]$/.test(e.key)) {
+            if (e.key === '.' && interaction.typedLength.includes('.')) return;
+            e.preventDefault();
+            interaction.typedLength += e.key;
+            renderLivePreview();
+            return;
+          }
+          if (e.key === 'Backspace' && interaction.typedLength.length > 0) {
+            e.preventDefault();
+            interaction.typedLength = interaction.typedLength.slice(0, -1);
+            renderLivePreview();
+            return;
+          }
+          if (e.key === 'Enter' && interaction.typedLength.length > 0) {
+            const mVal = parseFloat(interaction.typedLength);
+            if (Number.isFinite(mVal) && mVal > 0) {
+              e.preventDefault();
+              const lenPx = mVal * PX_PER_METER;
+              if (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0) {
+                const p1 = interaction.polyPoints[interaction.polyPoints.length - 1];
+                const cur = interaction.drawCurrent || { x: p1.x + 10, y: p1.y };
+                const dx = cur.x - p1.x;
+                const dy = cur.y - p1.y;
+                const d = Math.hypot(dx, dy);
+                const ux = d > 0.01 ? dx / d : 1;
+                const uy = d > 0.01 ? dy / d : 0;
+                const pt = { x: +(p1.x + ux * lenPx).toFixed(2), y: +(p1.y + uy * lenPx).toFixed(2) };
+                interaction.polyPoints.push(pt);
+                interaction.drawCurrent = pt;
+                interaction.typedLength = '';
+                updateBanner(); renderLivePreview();
+                return;
+              } else if (interaction.isDrawing && interaction.drawStart) {
+                const p1 = interaction.drawStart;
+                const cur = interaction.drawCurrent || { x: p1.x + 10, y: p1.y };
+                const dx = cur.x - p1.x;
+                const dy = cur.y - p1.y;
+                const d = Math.hypot(dx, dy);
+                const ux = d > 0.01 ? dx / d : 1;
+                const uy = d > 0.01 ? dy / d : 0;
+                const p2 = { x: +(p1.x + ux * lenPx).toFixed(2), y: +(p1.y + uy * lenPx).toFixed(2) };
+                pushHistory();
+                if (state.tool === 'wall') {
+                  const newW = {
+                    id: genId('st'), type: 'wall', wallStyle: state.wallStyle,
+                    width: (Number.isFinite(state.wallWidth) && state.wallWidth > 0) ? state.wallWidth : null,
+                    x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: ''
+                  };
+                  state.structures.push(newW);
+                  selectItem(newW.id, 'structure');
+                } else if (state.tool === 'dimension') {
+                  state.visibility.dimensions = true;
+                  const newDim = { id: genId('st'), type: 'dimension', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
+                  state.structures.push(newDim);
+                  selectItem(newDim.id, 'structure');
+                }
+                interaction.isDrawing = false;
+                interaction.drawStart = null;
+                interaction.drawCurrent = null;
+                interaction.typedLength = '';
+                document.getElementById('layer-preview').innerHTML = '';
+                renderAll(); scheduleAutoSave(true);
+                return;
+              }
+            }
+          }
+        }
         if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && state.selectedId) {
           e.preventDefault();
+          if (interaction.selectedHandle) {
+            if (interaction.selectedHandle.kind === 'poly' && state.selectedType === 'structure') {
+              const st = state.structures.find(s => s.id === state.selectedId);
+              if (st && st.type === 'polygon' && st.points.length > 3) {
+                pushHistory();
+                st.points.splice(interaction.selectedHandle.idx, 1);
+                interaction.selectedHandle = null;
+                renderAll(); renderInspector(); scheduleAutoSave(true);
+                return;
+              }
+            } else if (interaction.selectedHandle.kind === 'wp' && state.selectedType === 'cable') {
+              const cab = state.cables.find(c => c.id === state.selectedId);
+              if (cab && Array.isArray(cab.waypoints) && cab.waypoints.length > interaction.selectedHandle.idx) {
+                pushHistory();
+                cab.waypoints.splice(interaction.selectedHandle.idx, 1);
+                interaction.selectedHandle = null;
+                renderAll(); renderInspector(); scheduleAutoSave(true);
+                return;
+              }
+            }
+          }
           deleteSelectedItem();
         }
         if (!isTyping && state.selectedId && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -4190,6 +4990,8 @@
           interaction.isDrawing = false;
           interaction.drawStart = null;
           interaction.drawCurrent = null;
+          interaction.typedLength = '';
+          interaction.osnapPoint = null;
           document.getElementById('layer-preview').innerHTML = '';
 
           const pts = Array.from(interaction.activePointers.values());
@@ -4212,12 +5014,56 @@
         const worldPos = screenToWorld(e.clientX, e.clientY);
         const snapped = { x: snapVal(worldPos.x), y: snapVal(worldPos.y) };
 
-        // 1. Handle Dragging / Adding Midpoints
+        // 1. Handle Dragging / Deleting / Adding Midpoints
+        const delPolyAttr = e.target.getAttribute('data-del-poly-idx');
+        const delWpAttr = e.target.getAttribute('data-del-wp-idx');
+        if (delPolyAttr !== null && state.selectedType === 'structure') {
+          const st = state.structures.find(s => s.id === state.selectedId);
+          if (st && st.type === 'polygon' && st.points.length > 3) {
+            pushHistory();
+            st.points.splice(parseInt(delPolyAttr), 1);
+            interaction.selectedHandle = null;
+            renderAll(); renderInspector(); scheduleAutoSave(true);
+          }
+          return;
+        }
+        if (delWpAttr !== null && state.selectedType === 'cable') {
+          const cable = state.cables.find(c => c.id === state.selectedId);
+          if (cable && Array.isArray(cable.waypoints)) {
+            pushHistory();
+            cable.waypoints.splice(parseInt(delWpAttr), 1);
+            interaction.selectedHandle = null;
+            renderAll(); renderInspector(); scheduleAutoSave(true);
+          }
+          return;
+        }
+
         const handleType = e.target.getAttribute('data-handle');
         const polyIdxAttr = e.target.getAttribute('data-poly-idx');
         const addPolyAttr = e.target.getAttribute('data-add-poly-idx');
         const wpIdxAttr = e.target.getAttribute('data-wp-idx');
         const addWpAttr = e.target.getAttribute('data-add-wp-idx');
+
+        if (e.altKey && polyIdxAttr !== null && state.selectedType === 'structure') {
+          const st = state.structures.find(s => s.id === state.selectedId);
+          if (st && st.type === 'polygon' && st.points.length > 3) {
+            pushHistory();
+            st.points.splice(parseInt(polyIdxAttr), 1);
+            interaction.selectedHandle = null;
+            renderAll(); renderInspector(); scheduleAutoSave(true);
+          }
+          return;
+        }
+        if (e.altKey && wpIdxAttr !== null && state.selectedType === 'cable') {
+          const cable = state.cables.find(c => c.id === state.selectedId);
+          if (cable && Array.isArray(cable.waypoints)) {
+            pushHistory();
+            cable.waypoints.splice(parseInt(wpIdxAttr), 1);
+            interaction.selectedHandle = null;
+            renderAll(); renderInspector(); scheduleAutoSave(true);
+          }
+          return;
+        }
 
         if (handleType || polyIdxAttr !== null || wpIdxAttr !== null) {
           interaction.isDraggingHandle = true;
@@ -4228,6 +5074,10 @@
             wpIdx: wpIdxAttr !== null ? parseInt(wpIdxAttr) : null
           };
           return;
+        }
+        if (interaction.selectedHandle) {
+          interaction.selectedHandle = null;
+          renderHandles();
         }
 
         if (addPolyAttr !== null && state.selectedType === 'structure') {
@@ -4310,7 +5160,14 @@
           const devType = state.tool.replace('add_', '');
           pushHistory();
           const count = state.devices.filter(d => d.type === devType).length + 1;
-          const prefix = devType === 'camera' ? 'CAM' : devType === 'nvr' ? 'NVR' : 'SW';
+          const prefix = devType === 'camera' ? 'CAM'
+            : devType === 'dome_camera' ? 'DOME'
+            : devType === 'nvr' ? 'NVR'
+            : devType === 'monitor' ? 'MON'
+            : devType === 'poe_extender' ? 'POE'
+            : devType === 'router' ? 'WIFI'
+            : devType === 'pc' ? 'PC'
+            : 'SW';
           const newDev = {
             id: genId('dev'),
             type: devType,
@@ -4319,7 +5176,9 @@
             sn: '', model: '', spec: '', port: '',
             status: 'online',
             x: snapped.x, y: snapped.y,
-            angle: 0, fov: devType === 'camera' ? 75 : 0,
+            angle: 0,
+            fov: (devType === 'camera' || devType === 'dome_camera') ? 75 : 0,
+            fovMode: devType === 'dome_camera' ? 'directional' : undefined,
             notes: '', images: []
           };
           state.devices.push(newDev);
@@ -4331,31 +5190,39 @@
 
         // 4. Structure Creation Tools
         if (state.mode === 'structure' && state.tool !== 'select') {
+          const os = applyOsnap(worldPos);
+          const sPt = { x: os.x, y: os.y };
+
           if (state.tool === 'zone' && state.zoneMode === 'polygon') {
             if (interaction.polyPoints.length >= 3) {
               const first = interaction.polyPoints[0];
               const closeR = Math.max(4, 14 / Math.max(0.4, state.viewport.scale || 1));
-              if (Math.hypot(snapped.x - first.x, snapped.y - first.y) <= closeR) {
+              if (Math.hypot(sPt.x - first.x, sPt.y - first.y) <= closeR) {
                 finishPolygonCreation();
                 return;
               }
             }
             const last = interaction.polyPoints[interaction.polyPoints.length - 1];
-            const pt = last ? applyOrtho(last.x, last.y, snapped.x, snapped.y) : snapped;
+            const pt = last ? applyOrtho(last.x, last.y, sPt.x, sPt.y) : sPt;
             interaction.polyPoints.push(pt);
+            interaction.typedLength = '';
             updateBanner(); renderLivePreview();
             return;
           }
 
           if (state.tool === 'entry') {
             pushHistory();
+            const wallHit = findNearestWallSegment(worldPos);
+            const ex = wallHit ? wallHit.x : sPt.x;
+            const ey = wallHit ? wallHit.y : sPt.y;
+            const eAng = wallHit ? wallHit.angle : 0;
             const isSlide = state.doorMode === 'sliding';
             const newEntry = isSlide ? {
-              id: 'st-' + Date.now(), type: 'sliding_door', x: snapped.x, y: snapped.y,
-              length: 60, angle: 0, slideDir: state.slideDir, arrowDir: 'both', label: 'ประตูเลื่อน'
+              id: genId('st'), type: 'sliding_door', x: ex, y: ey,
+              length: 60, angle: eAng, slideDir: state.slideDir, arrowDir: 'both', label: 'ประตูเลื่อน'
             } : {
-              id: 'st-' + Date.now(), type: 'door', x: snapped.x, y: snapped.y,
-              length: 35, angle: 0, flip: false, arrowDir: 'both', label: 'ประตู'
+              id: genId('st'), type: 'door', x: ex, y: ey,
+              length: 35, angle: eAng, flip: false, arrowDir: 'both', label: 'ประตู'
             };
             state.structures.push(newEntry);
             setTool('select'); selectItem(newEntry.id, 'structure'); renderAll(); scheduleAutoSave(true);
@@ -4364,7 +5231,11 @@
 
           if (state.tool === 'window') {
             pushHistory();
-            const newWin = { id: 'st-' + Date.now(), type: 'window', x: snapped.x, y: snapped.y, length: 40, angle: 0, label: 'หน้าต่าง' };
+            const wallHit = findNearestWallSegment(worldPos);
+            const wx = wallHit ? wallHit.x : sPt.x;
+            const wy = wallHit ? wallHit.y : sPt.y;
+            const wAng = wallHit ? wallHit.angle : 0;
+            const newWin = { id: genId('st'), type: 'window', x: wx, y: wy, length: 40, angle: wAng, label: 'หน้าต่าง' };
             state.structures.push(newWin);
             setTool('select'); selectItem(newWin.id, 'structure'); renderAll(); scheduleAutoSave(true);
             return;
@@ -4373,7 +5244,10 @@
           if (state.tool === 'pillar') {
             pushHistory();
             const pCount = state.structures.filter(s => s.type === 'pillar').length + 1;
-            const newP = { id: genId('st'), type: 'pillar', x: snapped.x, y: snapped.y, width: 24, height: 24, size: 24, shape: 'rect', label: `P${pCount}` };
+            const pw = state.defaultPillarWidth || 24;
+            const ph = state.defaultPillarHeight || 24;
+            const pShape = state.defaultPillarShape === 'circle' ? 'circle' : 'rect';
+            const newP = { id: genId('st'), type: 'pillar', x: sPt.x, y: sPt.y, width: pw, height: ph, size: Math.round((pw + ph) / 2), shape: pShape, label: `P${pCount}` };
             state.structures.push(newP);
             selectItem(newP.id, 'structure'); renderAll(); scheduleAutoSave(true);
             return;
@@ -4381,15 +5255,47 @@
 
           if (state.tool === 'text') {
             pushHistory();
-            const newT = { id: 'st-' + Date.now(), type: 'text', x: snapped.x, y: snapped.y, text: 'ป้ายชื่อพื้นที่', fontSize: 15 };
+            const newT = { id: genId('st'), type: 'text', x: sPt.x, y: sPt.y, text: 'ป้ายชื่อพื้นที่', fontSize: 15, angle: 0 };
             state.structures.push(newT);
             setTool('select'); selectItem(newT.id, 'structure'); renderAll(); scheduleAutoSave(true);
             return;
           }
 
+          // 2-Click CAD completion for wall & dimension (if already started via click-release)
+          if (interaction.isDrawing && interaction.drawStart && (state.tool === 'wall' || state.tool === 'dimension')) {
+            const p1 = interaction.drawStart;
+            const p2 = applyOrtho(p1.x, p1.y, sPt.x, sPt.y);
+            if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 4) {
+              pushHistory();
+              if (state.tool === 'wall') {
+                const newW = {
+                  id: genId('st'), type: 'wall', wallStyle: state.wallStyle,
+                  width: (Number.isFinite(state.wallWidth) && state.wallWidth > 0) ? state.wallWidth : null,
+                  x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: ''
+                };
+                state.structures.push(newW);
+                selectItem(newW.id, 'structure');
+              } else {
+                state.visibility.dimensions = true;
+                const newDim = { id: genId('st'), type: 'dimension', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
+                state.structures.push(newDim);
+                selectItem(newDim.id, 'structure');
+              }
+              interaction.isDrawing = false;
+              interaction.drawStart = null;
+              interaction.drawCurrent = null;
+              interaction.typedLength = '';
+              interaction.osnapPoint = null;
+              document.getElementById('layer-preview').innerHTML = '';
+              renderAll(); scheduleAutoSave(true);
+            }
+            return;
+          }
+
           interaction.isDrawing = true;
-          interaction.drawStart = snapped;
-          interaction.drawCurrent = snapped;
+          interaction.typedLength = '';
+          interaction.drawStart = sPt;
+          interaction.drawCurrent = sPt;
           return;
         }
 
@@ -4423,9 +5329,16 @@
           return;
         }
 
-        if (cabGroup) {
-          selectItem(cabGroup.getAttribute('data-cab-id'), 'cable');
-          return;
+        if (state.mode !== 'structure') {
+          const nearestCabId = findNearestCableAt(worldPos);
+          if (nearestCabId) {
+            selectItem(nearestCabId, 'cable');
+            return;
+          }
+          if (cabGroup) {
+            selectItem(cabGroup.getAttribute('data-cab-id'), 'cable');
+            return;
+          }
         }
 
         if (stGroup && state.mode === 'structure') {
@@ -4457,7 +5370,8 @@
       window.addEventListener('pointermove', (e) => {
         const isActiveGesture = interaction.isPanning || interaction.isDraggingItem || interaction.isDraggingHandle || interaction.isDrawing || interaction.activePointers.size >= 2;
         const isLiveToolHover = (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0) ||
-                                (state.tool === 'add_cable' && interaction.cableStartDeviceId);
+                                (state.tool === 'add_cable' && interaction.cableStartDeviceId) ||
+                                (state.mode === 'structure' && state.tool !== 'select' && state.osnapMode);
         if (!isActiveGesture && !isLiveToolHover) return;
         if (!isActiveGesture && !svg.contains(e.target)) return;
 
@@ -4495,11 +5409,14 @@
             const st = state.structures.find(s => s.id === state.selectedId);
             if (!st) return;
             const h = interaction.handleInfo;
+            const osH = applyOsnap(worldPos, st.id);
+            interaction.osnapPoint = osH.snapped ? osH : null;
+            const hPt = { x: osH.x, y: osH.y };
             if ((st.type === 'wall' || st.type === 'dimension') && h.handleType === 'p1') {
-              const pt = applyOrtho(st.x2, st.y2, snapped.x, snapped.y);
+              const pt = applyOrtho(st.x2, st.y2, hPt.x, hPt.y);
               st.x1 = pt.x; st.y1 = pt.y;
             } else if ((st.type === 'wall' || st.type === 'dimension') && h.handleType === 'p2') {
-              const pt = applyOrtho(st.x1, st.y1, snapped.x, snapped.y);
+              const pt = applyOrtho(st.x1, st.y1, hPt.x, hPt.y);
               st.x2 = pt.x; st.y2 = pt.y;
             } else if ((st.type === 'door' || st.type === 'sliding_door' || st.type === 'window') && h.handleType === 'door_end') {
               const dx = snapped.x - st.x;
@@ -4509,8 +5426,8 @@
               const degStep = (interaction.shiftPressed || state.orthoMode) ? 15 : 1;
               st.angle = (Math.round(rawDeg / degStep) * degStep + 360) % 360;
             } else if (st.type === 'zone' && h.handleType === 'zone_br') {
-              st.width = Math.max(10, snapped.x - st.x);
-              st.height = Math.max(10, snapped.y - st.y);
+              st.width = Math.max(10, hPt.x - st.x);
+              st.height = Math.max(10, hPt.y - st.y);
             } else if (st.type === 'stairs' && h.handleType === 'zone_br') {
               const loc = worldToRotatedLocal(st.x, st.y, snapped.x, snapped.y, st.angle || 0);
               st.width = Math.max(15, snapVal(loc.x));
@@ -4528,9 +5445,9 @@
               st.height = newH;
               st.size = Math.round((newW + newH) / 2);
             } else if (st.type === 'polygon' && h.polyIdx !== null) {
-              st.points[h.polyIdx] = { x: snapped.x, y: snapped.y };
+              st.points[h.polyIdx] = { x: hPt.x, y: hPt.y };
             }
-            renderStructure(); renderHandles(); syncInspectorMetricsLightweight();
+            renderStructure(); renderHandles(); renderLivePreview(); syncInspectorMetricsLightweight();
             scheduleAutoSave(false);
           } else if (state.selectedType === 'cable') {
             const cable = state.cables.find(c => c.id === state.selectedId);
@@ -4545,7 +5462,9 @@
 
         if (state.tool === 'zone' && state.zoneMode === 'polygon' && interaction.polyPoints.length > 0) {
           const last = interaction.polyPoints[interaction.polyPoints.length - 1];
-          interaction.drawCurrent = applyOrtho(last.x, last.y, snapped.x, snapped.y);
+          const os = applyOsnap(worldPos);
+          interaction.osnapPoint = os.snapped ? os : null;
+          interaction.drawCurrent = applyOrtho(last.x, last.y, os.x, os.y);
           renderLivePreview();
           return;
         }
@@ -4599,6 +5518,18 @@
               item.x2 = orig.x2 + dx; item.y2 = orig.y2 + dy;
             } else if (item.type === 'polygon') {
               item.points = orig.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
+            } else if (item.type === 'door' || item.type === 'sliding_door' || item.type === 'window') {
+              const rawX = orig.x + (worldPos.x - startWorld.x);
+              const rawY = orig.y + (worldPos.y - startWorld.y);
+              const wallHit = findNearestWallSegment({ x: rawX, y: rawY });
+              if (wallHit) {
+                item.x = wallHit.x;
+                item.y = wallHit.y;
+                item.angle = wallHit.angle;
+                syncInspectorMetricsLightweight();
+              } else {
+                item.x = orig.x + dx; item.y = orig.y + dy;
+              }
             } else {
               item.x = orig.x + dx; item.y = orig.y + dy;
             }
@@ -4615,9 +5546,18 @@
         }
 
         if (interaction.isDrawing && interaction.drawStart) {
+          const os = applyOsnap(worldPos);
+          interaction.osnapPoint = os.snapped ? os : null;
           interaction.drawCurrent = (state.tool === 'wall' || state.tool === 'dimension')
-            ? applyOrtho(interaction.drawStart.x, interaction.drawStart.y, snapped.x, snapped.y)
-            : snapped;
+            ? applyOrtho(interaction.drawStart.x, interaction.drawStart.y, os.x, os.y)
+            : { x: os.x, y: os.y };
+          renderLivePreview();
+          return;
+        }
+
+        if (state.mode === 'structure' && state.tool !== 'select' && state.osnapMode) {
+          const os = applyOsnap(worldPos);
+          interaction.osnapPoint = os.snapped ? os : null;
           renderLivePreview();
         }
       });
@@ -4627,10 +5567,24 @@
 
         if (interaction.isDraggingHandle) {
           const moved = interaction.handleHasMoved;
+          const info = interaction.handleInfo;
           interaction.isDraggingHandle = false;
           interaction.handleInfo = null;
           interaction.handleHasMoved = false;
-          if (moved) { renderInspector(); updateStats(); scheduleAutoSave(true); }
+          if (moved) {
+            interaction.selectedHandle = null;
+            interaction.osnapPoint = null;
+            renderHandles();
+            renderLivePreview();
+            renderInspector();
+            updateStats();
+            scheduleAutoSave(true);
+          } else if (info && (info.polyIdx !== null || info.wpIdx !== null)) {
+            interaction.selectedHandle = info.polyIdx !== null
+              ? { kind: 'poly', idx: info.polyIdx }
+              : { kind: 'wp', idx: info.wpIdx };
+            renderHandles();
+          }
         }
         if (interaction.isPanning) {
           interaction.isPanning = false;
@@ -4653,10 +5607,20 @@
           const p2 = interaction.drawCurrent;
           const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
 
+          // If user clicked point 1 without dragging on wall/dimension, stay in 2-click CAD mode so they can move & type exact length + Enter!
+          if (dist < 10 && (state.tool === 'wall' || state.tool === 'dimension')) {
+            renderLivePreview();
+            return;
+          }
+
           if (dist >= 10) {
             pushHistory();
             if (state.tool === 'wall') {
-              const newW = { id: genId('st'), type: 'wall', wallStyle: state.wallStyle, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
+              const newW = {
+                id: genId('st'), type: 'wall', wallStyle: state.wallStyle,
+                width: (Number.isFinite(state.wallWidth) && state.wallWidth > 0) ? state.wallWidth : null,
+                x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: ''
+              };
               state.structures.push(newW);
               selectItem(newW.id, 'structure');
             } else if (state.tool === 'dimension') {
@@ -4670,7 +5634,7 @@
                 id: genId('st'), type: 'zone', zoneStyle: state.zoneStyle,
                 x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
                 width: Math.abs(p2.x - p1.x), height: Math.abs(p2.y - p1.y),
-                label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : 'พื้นที่ใหม่'
+                label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : state.zoneStyle === 'unused' ? 'พื้นที่ไม่ได้ใช้งาน' : 'พื้นที่ใหม่'
               };
               state.structures.push(newZ);
               selectItem(newZ.id, 'structure');
@@ -4689,6 +5653,8 @@
           interaction.isDrawing = false;
           interaction.drawStart = null;
           interaction.drawCurrent = null;
+          interaction.typedLength = '';
+          interaction.osnapPoint = null;
           document.getElementById('layer-preview').innerHTML = '';
         }
       };
@@ -4707,11 +5673,11 @@
       if (interaction.polyPoints.length < 3) return;
       pushHistory();
       const newPoly = {
-        id: 'st-' + Date.now(),
+        id: genId('st'),
         type: 'polygon',
         zoneStyle: state.zoneStyle,
         points: [...interaction.polyPoints],
-        label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : 'อาคาร / พื้นที่'
+        label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : state.zoneStyle === 'unused' ? 'พื้นที่ไม่ได้ใช้งาน' : 'อาคาร / พื้นที่'
       };
       state.structures.push(newPoly);
       cancelActiveDrawing();
@@ -4774,6 +5740,7 @@
       }
 
       (fl.structures || []).forEach(st => {
+        if (!isStructLayerVisible(st)) return;
         if (st.zoneStyle === 'restricted' && !state.visibility.restricted) return;
         if (st.type === 'dimension' && !state.visibility.dimensions) return;
         if (st.type === 'zone') {
@@ -4810,14 +5777,19 @@
 
       (fl.devices || []).forEach(d => {
         expand(d.x, d.y, 75);
-        if (d.type === 'camera' && state.visibility.fov && d.status !== 'offline') {
-          const fov = Math.max(5, Math.min(359, Number.isFinite(d.fov) ? d.fov : 75));
-          const ang = Number.isFinite(d.angle) ? d.angle : 0;
-          const r = 115;
-          [ang - fov / 2, ang, ang + fov / 2].forEach(a => {
-            const rad = (a * Math.PI) / 180;
-            expand(d.x + r * Math.cos(rad), d.y + r * Math.sin(rad), 10);
-          });
+        if ((d.type === 'camera' || d.type === 'dome_camera') && state.visibility.fov && d.status !== 'offline') {
+          const r = (Number.isFinite(d.fovRange) && d.fovRange >= 20) ? d.fovRange : 115;
+          if (d.type === 'dome_camera' && d.fovMode === '360') {
+            expand(d.x - r, d.y - r, 10);
+            expand(d.x + r, d.y + r, 10);
+          } else {
+            const fov = Math.max(5, Math.min(359, Number.isFinite(d.fov) ? d.fov : 75));
+            const ang = Number.isFinite(d.angle) ? d.angle : 0;
+            [ang - fov / 2, ang, ang + fov / 2].forEach(a => {
+              const rad = (a * Math.PI) / 180;
+              expand(d.x + r * Math.cos(rad), d.y + r * Math.sin(rad), 10);
+            });
+          }
         }
       });
 
@@ -4886,9 +5858,13 @@
           renderDevices();
 
           const bounds = computeFloorBounds(fl);
-          const cams = state.devices.filter(d => d.type === 'camera').length;
+          const cams = state.devices.filter(d => d.type === 'camera' || d.type === 'dome_camera').length;
           const nvrs = state.devices.filter(d => d.type === 'nvr').length;
           const sws = state.devices.filter(d => d.type === 'switch').length;
+          const poes = state.devices.filter(d => d.type === 'poe_extender').length;
+          const rtrs = state.devices.filter(d => d.type === 'router').length;
+          const pcs = state.devices.filter(d => d.type === 'pc').length;
+          const mons = state.devices.filter(d => d.type === 'monitor').length;
           let cableM = 0;
           state.cables.forEach(c => { cableM += calcCableLengthMeters(c); });
 
@@ -4899,7 +5875,7 @@
             id: fl.id,
             name: fl.name,
             bounds,
-            statsText: `กล้อง ${cams} • NVR ${nvrs} • Switch ${sws} • สายรวม ${cableM.toFixed(1)} m.`,
+            statsText: `กล้อง ${cams} • NVR ${nvrs} • Switch ${sws}${poes ? ` • PoE ${poes}` : ''}${rtrs ? ` • WiFi ${rtrs}` : ''}${pcs ? ` • PC ${pcs}` : ''}${mons ? ` • จอ ${mons}` : ''} • สายรวม ${cableM.toFixed(1)} m.`,
             layersHtml:
               `<g>${rawBgHtml}</g>` +
               `<g>${document.getElementById('layer-structure').innerHTML}</g>` +
@@ -5000,8 +5976,16 @@
       <rect width="16" height="16" fill="rgba(181, 64, 58, 0.09)" />
       <path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="#b5403a" stroke-width="1.35" stroke-linecap="round" />
     </pattern>
+    <pattern id="hatch-unused" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="rgba(138, 132, 120, 0.07)" />
+      <path d="M -3 12 L 12 -3 M 0 15 L 15 0" stroke="#8a8478" stroke-opacity="0.6" stroke-width="1.2" />
+    </pattern>
     <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
       <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
+    </radialGradient>
+    <radialGradient id="fov-grad-360" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.26" />
       <stop offset="100%" stop-color="#d1d5db" stop-opacity="0.03" />
     </radialGradient>
   </defs>
@@ -5208,6 +6192,14 @@
         state.orthoMode = !state.orthoMode;
         e.currentTarget.className = `px-2 h-8 rounded border text-xs flex items-center gap-1 ${state.orthoMode ? 'cad-tool-active' : 'border-transparent text-dim hover:text-main'}`;
       };
+      const btnOsnap = document.getElementById('btn-toggle-osnap');
+      if (btnOsnap) {
+        btnOsnap.onclick = (e) => {
+          state.osnapMode = !state.osnapMode;
+          if (!state.osnapMode) { interaction.osnapPoint = null; renderLivePreview(); }
+          e.currentTarget.className = `px-2 h-8 rounded border text-xs flex items-center gap-1 ${state.osnapMode ? 'cad-tool-active' : 'border-transparent text-dim hover:text-main'}`;
+        };
+      }
 
       document.getElementById('btn-export-image').onclick = openExportImageModal;
 
@@ -5267,12 +6259,25 @@
             state.cableColors = clean.cableColors || {};
             if (Number.isFinite(parsed.cableWidthScale) && parsed.cableWidthScale > 0) state.cableWidthScale = parsed.cableWidthScale;
             if (Number.isFinite(parsed.defaultCameraScale) && parsed.defaultCameraScale > 0) state.defaultCameraScale = parsed.defaultCameraScale;
+            if (parsed.defaultDeviceScales && typeof parsed.defaultDeviceScales === 'object') state.defaultDeviceScales = { ...parsed.defaultDeviceScales };
+            if (Number.isFinite(parsed.defaultPillarWidth) && parsed.defaultPillarWidth > 0) state.defaultPillarWidth = parsed.defaultPillarWidth;
+            if (Number.isFinite(parsed.defaultPillarHeight) && parsed.defaultPillarHeight > 0) state.defaultPillarHeight = parsed.defaultPillarHeight;
+            if (parsed.defaultPillarShape === 'circle' || parsed.defaultPillarShape === 'rect') state.defaultPillarShape = parsed.defaultPillarShape;
             if (Number.isFinite(parsed.gridStep) && parsed.gridStep > 0) {
               state.gridStep = parsed.gridStep;
               if (gridStepSel) gridStepSel.value = String(state.gridStep);
             }
             state.lastFileName = importedBaseName;
             if (parsed.visibility) state.visibility = { ...state.visibility, ...parsed.visibility };
+            if (parsed.structLayers && typeof parsed.structLayers === 'object') {
+              const defL = createDefaultStructLayers();
+              Object.keys(defL).forEach(k => {
+                if (parsed.structLayers[k]) {
+                  defL[k] = { visible: parsed.structLayers[k].visible !== false, locked: Boolean(parsed.structLayers[k].locked) };
+                }
+              });
+              state.structLayers = defL;
+            }
             applyActiveFloorToState(clean.activeFloorId);
             clearSelection();
             resetView();
@@ -5306,12 +6311,25 @@
         state.cableColors = clean.cableColors || {};
         if (Number.isFinite(saved.cableWidthScale) && saved.cableWidthScale > 0) state.cableWidthScale = saved.cableWidthScale;
         if (Number.isFinite(saved.defaultCameraScale) && saved.defaultCameraScale > 0) state.defaultCameraScale = saved.defaultCameraScale;
+        if (saved.defaultDeviceScales && typeof saved.defaultDeviceScales === 'object') state.defaultDeviceScales = { ...saved.defaultDeviceScales };
+        if (Number.isFinite(saved.defaultPillarWidth) && saved.defaultPillarWidth > 0) state.defaultPillarWidth = saved.defaultPillarWidth;
+        if (Number.isFinite(saved.defaultPillarHeight) && saved.defaultPillarHeight > 0) state.defaultPillarHeight = saved.defaultPillarHeight;
+        if (saved.defaultPillarShape === 'circle' || saved.defaultPillarShape === 'rect') state.defaultPillarShape = saved.defaultPillarShape;
         if (Number.isFinite(saved.gridStep) && saved.gridStep > 0) {
           state.gridStep = saved.gridStep;
           if (gridStepSel) gridStepSel.value = String(state.gridStep);
         }
         if (saved.theme) state.theme = saved.theme;
         if (saved.visibility) state.visibility = { ...state.visibility, ...saved.visibility };
+        if (saved.structLayers && typeof saved.structLayers === 'object') {
+          const defL = createDefaultStructLayers();
+          Object.keys(defL).forEach(k => {
+            if (saved.structLayers[k]) {
+              defL[k] = { visible: saved.structLayers[k].visible !== false, locked: Boolean(saved.structLayers[k].locked) };
+            }
+          });
+          state.structLayers = defL;
+        }
         applyActiveFloorToState(clean.activeFloorId);
         updateSaveStatus('saved');
       } else {
