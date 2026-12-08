@@ -335,13 +335,13 @@
         <div class="grid grid-cols-5 gap-1 text-center">
           <div class="cad-panel border border-cad rounded py-1">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-cam);" id="stat-cam">0</div>
-            <div class="text-[9px] text-dim">กล้อง</div>
+            <div class="text-[8.5px] text-dim">CCTV</div>
           </div>
           <div class="cad-panel border border-cad rounded py-1">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-nvr);" id="stat-nvr">0</div>
-            <div class="text-[9px] text-dim">NVR</div>
+            <div class="text-[8.5px] text-dim">NVR</div>
           </div>
-          <div class="cad-panel border border-cad rounded py-1" id="stat-sw-box" title="Switch และ Router WiFi">
+          <div class="cad-panel border border-cad rounded py-1" id="stat-sw-box" title="PoE Switch & WiFi Router">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-sw);" id="stat-sw">0</div>
             <div class="text-[8.5px] text-dim">SW/WiFi</div>
           </div>
@@ -349,9 +349,9 @@
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-poe);" id="stat-poe">0</div>
             <div class="text-[8.5px] text-dim">PoE</div>
           </div>
-          <div class="cad-panel border border-cad rounded py-1" id="stat-mon-box" title="PC และ จอมอนิเตอร์">
+          <div class="cad-panel border border-cad rounded py-1" id="stat-mon-box" title="PC & Monitor">
             <div class="font-bold text-xs font-mono-num" style="color: var(--col-mon);" id="stat-mon">0</div>
-            <div class="text-[8.5px] text-dim">PC/จอ</div>
+            <div class="text-[8.5px] text-dim">PC/Mon</div>
           </div>
         </div>
         <div class="flex items-center justify-between text-dim pt-0.5">
@@ -445,6 +445,18 @@
           <pattern id="hatch-unused" width="12" height="12" patternUnits="userSpaceOnUse">
             <rect width="12" height="12" fill="rgba(138, 132, 120, 0.07)" />
             <path d="M -3 12 L 12 -3 M 0 15 L 15 0" stroke="#8a8478" stroke-opacity="0.6" stroke-width="1.2" />
+          </pattern>
+
+          <!-- Machinery Working Zone Yellow Diagonal Hatch Pattern (/) -->
+          <pattern id="hatch-machinery" width="14" height="14" patternUnits="userSpaceOnUse">
+            <rect width="14" height="14" fill="rgba(234, 179, 8, 0.14)" />
+            <path d="M -3 14 L 14 -3 M 0 17 L 17 0" stroke="#eab308" stroke-opacity="0.72" stroke-width="1.6" />
+          </pattern>
+
+          <!-- Staff Working Area Blue Horizontal Dash Pattern (-) -->
+          <pattern id="hatch-staff" width="16" height="12" patternUnits="userSpaceOnUse">
+            <rect width="16" height="12" fill="rgba(56, 189, 248, 0.14)" />
+            <line x1="2" y1="6" x2="11" y2="6" stroke="#38bdf8" stroke-opacity="0.78" stroke-width="1.6" stroke-linecap="round" />
           </pattern>
 
           <!-- Camera FOV Gradient (Light Gray) -->
@@ -624,7 +636,7 @@
     const toPx = (m) => Math.round(parseFloat(m || 0) * PX_PER_METER);
 
     const WALL_STYLES = {
-      solid: { label: 'กำแพงทึบ (โครงสร้างหลัก)', strokeNight: '#dedad0', strokeDay: '#24221e', width: 6, dash: '' },
+      solid: { label: 'กำแพงทึบ', strokeNight: '#dedad0', strokeDay: '#24221e', width: 6, dash: '' },
       partition: { label: 'ผนังเบา / กั้นห้อง', strokeNight: '#9c968a', strokeDay: '#59544b', width: 3.5, dash: '' },
       fence: { label: 'แนวรั้ว / ตะแกรง', strokeNight: '#78716c', strokeDay: '#141210', width: 3.2, dash: '' },
       road: { label: 'แนวถนน / เส้นจราจร', strokeNight: '#6e6a61', strokeDay: '#7d786d', width: 2.5, dash: '12,6' }
@@ -634,16 +646,48 @@
       building: { label: 'พื้นที่อาคาร / คลังสินค้า', fillNight: 'rgba(239,236,230,0.03)', fillDay: 'rgba(28,27,24,0.028)', strokeNight: '#c9c3b6', strokeDay: '#2e2b26', strokeWidth: 3 },
       rack: { label: 'ตู้ Rack / ห้อง Server', fillNight: 'rgba(176,147,106,0.14)', fillDay: 'rgba(138,109,70,0.1)', strokeNight: '#b0936a', strokeDay: '#8a6d46', strokeWidth: 2 },
       office: { label: 'ห้องสำนักงาน / ป้อม รปภ.', fillNight: 'rgba(107,153,168,0.12)', fillDay: 'rgba(59,105,120,0.08)', strokeNight: '#6b99a8', strokeDay: '#3b6978', strokeWidth: 2 },
-      road: { label: 'ลานจอดรถ / ถนน / จุดโหลดสินค้า', fillNight: 'rgba(133,128,117,0.12)', fillDay: 'rgba(122,117,107,0.09)', strokeNight: '#706b62', strokeDay: '#827c71', strokeWidth: 1.5 },
-      unused: { label: 'พื้นที่ไม่ได้ใช้งาน (///)', fillNight: 'url(#hatch-unused)', fillDay: 'url(#hatch-unused)', strokeNight: '#8a8478', strokeDay: '#6e6a61', strokeWidth: 1.8 },
-      restricted: { label: 'เขตห้ามเข้า (กากบาท)', fillNight: 'url(#hatch-restricted)', fillDay: 'url(#hatch-restricted)', strokeNight: '#c75650', strokeDay: '#b5403a', strokeWidth: 2.2 }
+      staff: { label: 'พื้นที่ทำงานพนักงาน', fillNight: 'url(#hatch-staff)', fillDay: 'url(#hatch-staff)', strokeNight: '#38bdf8', strokeDay: '#0284c7', strokeWidth: 2 },
+      cargo: { label: 'พื้นที่สินค้าและจุดโหลดสินค้า', fillNight: 'rgba(77,154,115,0.16)', fillDay: 'rgba(46,125,91,0.12)', strokeNight: '#4d9a73', strokeDay: '#2e7d5b', strokeWidth: 2 },
+      inspection: { label: 'พื้นที่ตรวจสอบ', fillNight: 'rgba(249,115,22,0.16)', fillDay: 'rgba(234,88,12,0.12)', strokeNight: '#fb923c', strokeDay: '#ea580c', strokeWidth: 2 },
+      machinery: { label: 'พื้นที่เครื่องจักรทำงาน', fillNight: 'url(#hatch-machinery)', fillDay: 'url(#hatch-machinery)', strokeNight: '#eab308', strokeDay: '#ca8a04', strokeWidth: 2 },
+      vehicle_lane: { label: 'พื้นที่ทางเดินรถ', fillNight: 'rgba(220,76,70,0.14)', fillDay: 'rgba(185,28,28,0.10)', strokeNight: '#e0524c', strokeDay: '#b91c1c', strokeWidth: 2 },
+      road: { label: 'ลานจอดรถ / ถนน', fillNight: 'rgba(133,128,117,0.12)', fillDay: 'rgba(122,117,107,0.09)', strokeNight: '#706b62', strokeDay: '#827c71', strokeWidth: 1.5 },
+      unused: { label: 'พื้นที่ไม่ได้ใช้งาน', fillNight: 'url(#hatch-unused)', fillDay: 'url(#hatch-unused)', strokeNight: '#8a8478', strokeDay: '#6e6a61', strokeWidth: 1.8 },
+      restricted: { label: 'เขตห้ามเข้า', fillNight: 'url(#hatch-restricted)', fillDay: 'url(#hatch-restricted)', strokeNight: '#c75650', strokeDay: '#b5403a', strokeWidth: 2.2 }
     };
 
+    function createDefaultZoneVisibility() {
+      const obj = {};
+      Object.keys(ZONE_STYLES).forEach(k => { obj[k] = true; });
+      return obj;
+    }
+
+    function isZoneStyleVisible(zoneStyle) {
+      const k = zoneStyle || 'building';
+      return !state.zoneVisibility || state.zoneVisibility[k] !== false;
+    }
+
+    function getDefaultZoneLabel(zoneStyle) {
+      const map = {
+        restricted: 'เขตห้ามเข้า',
+        unused: 'พื้นที่ไม่ได้ใช้งาน',
+        staff: 'พื้นที่ทำงานพนักงาน',
+        cargo: 'พื้นที่สินค้า / จุดโหลด',
+        inspection: 'พื้นที่ตรวจสอบ',
+        machinery: 'พื้นที่เครื่องจักรทำงาน',
+        vehicle_lane: 'พื้นที่ทางเดินรถ',
+        road: 'ลานจอดรถ / ถนน',
+        office: 'สำนักงาน',
+        rack: 'ห้อง Server / Rack'
+      };
+      return map[zoneStyle] || 'พื้นที่ใหม่';
+    }
+
     const CABLE_STYLES = {
-      cat5e: { label: 'LAN Cat5e (UTP)', shortLabel: 'Cat5e', colorNight: '#84cc16', colorDay: '#4d7c0f', dash: '', width: 1.7 },
-      cat6: { label: 'LAN Cat6 (UTP)', shortLabel: 'Cat6', colorNight: '#a855f7', colorDay: '#7e22ce', dash: '', width: 2.0 },
-      cat6a: { label: 'LAN Cat6A (Shielded)', shortLabel: 'Cat6A', colorNight: '#2dd4bf', colorDay: '#0f766e', dash: '', width: 2.3 },
-      fiber: { label: 'Fiber Optic (Single-mode)', shortLabel: 'Fiber', colorNight: '#fb923c', colorDay: '#c2410c', dash: '7,4', width: 2.0 }
+      cat5e: { label: 'LAN Cat5e', shortLabel: 'Cat5e', colorNight: '#84cc16', colorDay: '#4d7c0f', dash: '', width: 1.7 },
+      cat6: { label: 'LAN Cat6', shortLabel: 'Cat6', colorNight: '#a855f7', colorDay: '#7e22ce', dash: '', width: 2.0 },
+      cat6a: { label: 'LAN Cat6A', shortLabel: 'Cat6A', colorNight: '#2dd4bf', colorDay: '#0f766e', dash: '', width: 2.3 },
+      fiber: { label: 'Fiber Optic', shortLabel: 'Fiber', colorNight: '#fb923c', colorDay: '#c2410c', dash: '7,4', width: 2.0 }
     };
 
     const CABLE_COLOR_PRESETS = [
@@ -689,18 +733,18 @@
     }
 
     const DEVICE_META = {
-      camera: { label: 'กล้อง CCTV', color: '#4b5563', icon: 'fa-video' },
-      dome_camera: { label: 'กล้องโดม (Dome)', color: '#525866', icon: 'fa-bullseye' },
-      nvr: { label: 'เครื่องบันทึก NVR', color: '#8c6230', icon: 'fa-server' },
-      switch: { label: 'Switch Hub / PoE', color: '#2f6f62', icon: 'fa-network-wired' },
+      camera: { label: 'CCTV Camera', color: '#4b5563', icon: 'fa-video' },
+      dome_camera: { label: 'Dome Camera', color: '#525866', icon: 'fa-bullseye' },
+      nvr: { label: 'NVR Recorder', color: '#8c6230', icon: 'fa-server' },
+      switch: { label: 'PoE Switch', color: '#2f6f62', icon: 'fa-network-wired' },
       poe_extender: { label: 'PoE Extender', color: '#5b4d96', icon: 'fa-bolt' },
-      router: { label: 'Router WiFi', color: '#2b7a69', icon: 'fa-wifi' },
-      pc: { label: 'คอมพิวเตอร์ (PC)', color: '#3d6b82', icon: 'fa-laptop' },
-      monitor: { label: 'จอมอนิเตอร์', color: '#4a6b8a', icon: 'fa-desktop' }
+      router: { label: 'WiFi Router', color: '#2b7a69', icon: 'fa-wifi' },
+      pc: { label: 'PC', color: '#3d6b82', icon: 'fa-laptop' },
+      monitor: { label: 'Monitor', color: '#4a6b8a', icon: 'fa-desktop' }
     };
 
     const STRUCT_LAYER_META = {
-      zones: { label: 'พื้นที่ / โซน', icon: 'fa-vector-square' },
+      zones: { label: 'พื้นที่ / ขอบเขต', icon: 'fa-vector-square' },
       walls: { label: 'กำแพง / แนวรั้ว', icon: 'fa-minus' },
       openings: { label: 'ประตู / หน้าต่าง', icon: 'fa-door-open' },
       stairs: { label: 'บันได', icon: 'fa-stairs' },
@@ -784,6 +828,10 @@
         dimensions: true
       },
       structLayers: createDefaultStructLayers(),
+      zoneVisibility: createDefaultZoneVisibility(),
+      zoneVisOpen: true,
+      structLayersOpen: true,
+      floorMgmtOpen: false,
       bgImage: {
         dataUrl: null,
         x: 100,
@@ -1022,6 +1070,7 @@
         theme: state.theme,
         visibility: state.visibility,
         structLayers: state.structLayers || createDefaultStructLayers(),
+        zoneVisibility: state.zoneVisibility || createDefaultZoneVisibility(),
         bgImage: state.bgImage,
         cableColors: state.cableColors || {},
         cableWidthScale: state.cableWidthScale || 1.0,
@@ -1195,7 +1244,10 @@
         })
         .map(s => {
           if (s.type === 'polygon') {
-            return { ...s, points: s.points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)) };
+            return { ...s, zoneStyle: ZONE_STYLES[s.zoneStyle] ? s.zoneStyle : 'building', points: s.points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)) };
+          }
+          if (s.type === 'zone') {
+            return { ...s, zoneStyle: ZONE_STYLES[s.zoneStyle] ? s.zoneStyle : 'building' };
           }
           if (s.type === 'wall') {
             return { ...s, width: (Number.isFinite(s.width) && s.width > 0) ? Math.min(24, Math.max(0.5, s.width)) : null };
@@ -1206,6 +1258,9 @@
             const h = Number.isFinite(s.height) ? Math.max(4, s.height) : base;
             return { ...s, width: w, height: h, size: Math.round((w + h) / 2), shape: s.shape === 'circle' ? 'circle' : 'rect' };
           }
+          if (s.type === 'text') {
+            return { ...s, angle: Number.isFinite(s.angle) ? s.angle : 0 };
+          }
           return s;
         }) : [];
 
@@ -1214,6 +1269,8 @@
         .map(d => ({
           ...d,
           name: String(d.name || 'Device'),
+          mac: typeof d.mac === 'string' ? d.mac : '',
+          manufacturer: typeof d.manufacturer === 'string' ? d.manufacturer : '',
           angle: Number.isFinite(d.angle) ? d.angle : 0,
           fov: Number.isFinite(d.fov) ? d.fov : ((d.type === 'camera' || d.type === 'dome_camera') ? 75 : 0),
           fovRange: Number.isFinite(d.fovRange) && d.fovRange >= 20 ? Math.min(500, d.fovRange) : 115,
@@ -1837,8 +1894,10 @@
         state.visibility.dimensions = true;
         renderStructure();
         scheduleAutoSave(false);
-      } else if (toolName === 'zone' && state.zoneStyle === 'restricted' && !state.visibility.restricted) {
-        state.visibility.restricted = true;
+      } else if (toolName === 'zone' && state.zoneStyle && !isZoneStyleVisible(state.zoneStyle)) {
+        if (!state.zoneVisibility) state.zoneVisibility = createDefaultZoneVisibility();
+        state.zoneVisibility[state.zoneStyle] = true;
+        if (state.zoneStyle === 'restricted') state.visibility.restricted = true;
         renderStructure();
         scheduleAutoSave(false);
       } else if (toolName === 'add_cable' && !state.visibility.cables) {
@@ -1897,9 +1956,9 @@
           if (interaction.polyPoints.length >= 3) btnFinishPoly.classList.remove('hidden');
         } else {
           const mapTool = {
-            wall: 'ลากเส้นกำแพง — แตะจุดเริ่มแล้วลากไปจุดสิ้นสุด',
-            zone: 'ตีกรอบสี่เหลี่ยม — แตะแล้วลากครอบพื้นที่',
-            dimension: 'เส้นบอกระยะถาวร — ลากวัดระยะเป็นเมตร',
+            wall: 'ลากเส้นกำแพง — คลิกจุดเริ่มแล้วเลื่อนคลิกจุดจบ (หรือพิมพ์ระยะ+Enter)',
+            zone: 'ตีกรอบสี่เหลี่ยม — คลิกมุมแรกแล้วเลื่อนคลิกมุมตรงข้าม (หรือลาก)',
+            dimension: 'เส้นบอกระยะถาวร — คลิกจุดเริ่มแล้วเลื่อนคลิกจุดจบ (หรือพิมพ์ระยะ+Enter)',
             entry: state.doorMode === 'sliding' ? 'แตะบนผังเพื่อวางประตูเลื่อน' : 'แตะบนผังเพื่อวางประตูสวิง',
             window: 'แตะบนผังเพื่อวางหน้าต่าง',
             stairs: 'แตะและลากเพื่อวางบันได',
@@ -1928,6 +1987,8 @@
           (d.name && d.name.toLowerCase().includes(q)) ||
           (d.ip && d.ip.toLowerCase().includes(q)) ||
           (d.sn && d.sn.toLowerCase().includes(q)) ||
+          (d.mac && d.mac.toLowerCase().includes(q)) ||
+          (d.manufacturer && d.manufacturer.toLowerCase().includes(q)) ||
           (d.model && d.model.toLowerCase().includes(q)) ||
           (d.port && d.port.toLowerCase().includes(q));
         return matchCat && matchText;
@@ -1967,7 +2028,9 @@
       const filtered = state.devices.filter(d =>
         d.name.toLowerCase().includes(q.toLowerCase()) ||
         (d.ip && d.ip.includes(q)) ||
-        (d.sn && d.sn.toLowerCase().includes(q.toLowerCase()))
+        (d.sn && d.sn.toLowerCase().includes(q.toLowerCase())) ||
+        (d.mac && d.mac.toLowerCase().includes(q.toLowerCase())) ||
+        (d.manufacturer && d.manufacturer.toLowerCase().includes(q.toLowerCase()))
       );
       if (!filtered.length) {
         listEl.innerHTML = `<div class="text-center text-dim py-4 text-[11px]">ไม่พบอุปกรณ์</div>`;
@@ -1977,7 +2040,7 @@
         const meta = DEVICE_META[d.type];
         const isSelected = state.selectedId === d.id;
         const stCol = d.status === 'online' ? 'var(--col-ok)' : d.status === 'maintenance' ? 'var(--col-warn)' : 'var(--col-err)';
-        const stLabel = d.status === 'online' ? 'ปกติ (Online)' : d.status === 'maintenance' ? 'ซ่อมบำรุง' : 'ออฟไลน์ (Offline)';
+        const stLabel = d.status === 'online' ? 'ปกติ' : d.status === 'maintenance' ? 'ซ่อมบำรุง' : 'ออฟไลน์';
         return `
           <button data-dev-id="${d.id}" class="quick-dev-btn w-full text-left px-2 py-1.5 rounded-md border transition flex items-center justify-between gap-2 ${isSelected ? 'cad-tool-active' : 'cad-tool-idle'}">
             <div class="flex items-center gap-2 min-w-0">
@@ -2010,13 +2073,38 @@
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">แสดง / ซ่อนชั้นข้อมูล</div>
             <div class="space-y-1">
               ${renderVisibilityToggle('cables', 'เส้นสาย LAN / Fiber', 'fa-diagram-project')}
-              ${renderVisibilityToggle('fov', 'มุมมองกล้อง (FOV)', 'fa-eye')}
+              ${renderVisibilityToggle('fov', 'มุมมองกล้อง', 'fa-eye')}
               ${renderVisibilityToggle('labels', 'ป้ายชื่ออุปกรณ์', 'fa-tag')}
-              ${renderVisibilityToggle('dimensions', 'เส้นบอกระยะ (m.)', 'fa-ruler-horizontal')}
-              ${renderVisibilityToggle('restricted', 'เขตห้ามเข้า (กากบาท)', 'fa-ban')}
+              ${renderVisibilityToggle('dimensions', 'เส้นบอกระยะ', 'fa-ruler-horizontal')}
               ${renderVisibilityToggle('bgImage', 'ภาพพื้นหลังลอกลาย', 'fa-image')}
             </div>
           </div>
+
+          <details id="details-zone-vis" class="pt-2 border-t border-cad group" ${state.zoneVisOpen ? 'open' : ''}>
+            <summary class="text-[11px] font-semibold uppercase tracking-wider text-dim cursor-pointer flex items-center justify-between list-none py-1">
+              <span><i class="fa-solid fa-vector-square mr-1.5"></i>แสดง / ซ่อนพื้นที่</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
+            </summary>
+            <div class="pt-1.5 space-y-1">
+              <div class="grid grid-cols-2 gap-1 pb-1">
+                <button id="btn-zvis-all" type="button" class="cad-btn py-1 rounded text-[10px]">แสดงทุกพื้นที่</button>
+                <button id="btn-zvis-none" type="button" class="cad-btn py-1 rounded text-[10px]">ซ่อนทุกพื้นที่</button>
+              </div>
+              ${Object.entries(ZONE_STYLES).map(([k, z]) => {
+                const active = isZoneStyleVisible(k);
+                const swatchCol = state.theme === 'day' ? z.strokeDay : z.strokeNight;
+                return `
+                  <button data-zvis="${k}" class="zvis-toggle-btn w-full px-2 py-1 rounded-md border text-[11px] flex items-center justify-between gap-1.5 transition ${active ? 'cad-tool-active' : 'cad-tool-idle opacity-60'}">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-sm shrink-0 border border-black/20" style="background:${swatchCol}"></span>
+                      <span class="truncate">${z.label}</span>
+                    </span>
+                    <i class="fa-solid ${active ? 'fa-toggle-on' : 'fa-toggle-off text-dim'} text-xs shrink-0" style="${active ? 'color: var(--accent-text);' : ''}"></i>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </details>
 
           <div class="space-y-2 pt-2.5 border-t border-cad">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">ค้นหาอุปกรณ์</div>
@@ -2031,11 +2119,48 @@
           btn.onclick = () => {
             const key = btn.dataset.vis;
             state.visibility[key] = !state.visibility[key];
+            if (key === 'restricted') {
+              if (!state.zoneVisibility) state.zoneVisibility = createDefaultZoneVisibility();
+              state.zoneVisibility.restricted = state.visibility.restricted;
+            }
             renderLeftPanel();
             renderAll();
             scheduleAutoSave(false);
           };
         });
+        container.querySelectorAll('.zvis-toggle-btn').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.zvis;
+            if (!state.zoneVisibility) state.zoneVisibility = createDefaultZoneVisibility();
+            const next = !isZoneStyleVisible(k);
+            state.zoneVisibility[k] = next;
+            if (k === 'restricted') state.visibility.restricted = next;
+            renderLeftPanel();
+            renderAll();
+            scheduleAutoSave(false);
+          };
+        });
+        const btnZvisAll = document.getElementById('btn-zvis-all');
+        if (btnZvisAll) {
+          btnZvisAll.onclick = () => {
+            state.zoneVisibility = createDefaultZoneVisibility();
+            state.visibility.restricted = true;
+            renderLeftPanel(); renderAll(); scheduleAutoSave(false);
+          };
+        }
+        const btnZvisNone = document.getElementById('btn-zvis-none');
+        if (btnZvisNone) {
+          btnZvisNone.onclick = () => {
+            if (!state.zoneVisibility) state.zoneVisibility = createDefaultZoneVisibility();
+            Object.keys(ZONE_STYLES).forEach(k => { state.zoneVisibility[k] = false; });
+            state.visibility.restricted = false;
+            renderLeftPanel(); renderAll(); scheduleAutoSave(false);
+          };
+        }
+        const detailsZoneVis = document.getElementById('details-zone-vis');
+        if (detailsZoneVis) {
+          detailsZoneVis.ontoggle = () => { state.zoneVisOpen = detailsZoneVis.open; };
+        }
         const searchInput = document.getElementById('overview-search');
         renderOverviewDeviceListOnly();
         searchInput.oninput = (e) => renderOverviewDeviceListOnly(e.target.value);
@@ -2046,23 +2171,23 @@
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">อุปกรณ์ระบบ</div>
             ${renderToolBtn('select', 'fa-arrow-pointer', 'เลือก / ย้าย / ดัดสาย')}
             <div class="grid grid-cols-2 gap-1">
-              ${renderToolBtn('add_camera', 'fa-video', 'กล้อง CCTV')}
-              ${renderToolBtn('add_dome_camera', 'fa-bullseye', 'กล้องโดม')}
-              ${renderToolBtn('add_nvr', 'fa-server', 'เครื่อง NVR')}
+              ${renderToolBtn('add_camera', 'fa-video', 'CCTV Camera')}
+              ${renderToolBtn('add_dome_camera', 'fa-bullseye', 'Dome Camera')}
+              ${renderToolBtn('add_nvr', 'fa-server', 'NVR')}
               ${renderToolBtn('add_switch', 'fa-network-wired', 'Switch')}
               ${renderToolBtn('add_poe_extender', 'fa-bolt', 'PoE Ext')}
-              ${renderToolBtn('add_router', 'fa-wifi', 'Router WiFi')}
+              ${renderToolBtn('add_router', 'fa-wifi', 'WiFi Router')}
               ${renderToolBtn('add_pc', 'fa-laptop', 'PC')}
-              ${renderToolBtn('add_monitor', 'fa-desktop', 'จอมอนิเตอร์')}
+              ${renderToolBtn('add_monitor', 'fa-desktop', 'Monitor')}
             </div>
             <div class="cad-card border rounded-md px-2 py-1.5 space-y-1 mt-1">
               ${(() => {
                 const activeDevType = (state.tool && state.tool.startsWith('add_') && state.tool !== 'add_cable') ? state.tool.replace('add_', '') : 'camera';
                 const curDefSc = getDeviceScale({ type: activeDevType });
-                const lblName = DEVICE_META[activeDevType]?.label || 'กล้อง CCTV';
+                const lblName = DEVICE_META[activeDevType]?.label || 'CCTV Camera';
                 return `
                   <div class="flex items-center justify-between text-[11px] gap-1">
-                    <span class="text-dim truncate">ขนาดเริ่มต้น (${lblName}):</span>
+                    <span class="text-dim truncate">ขนาดเริ่มต้น ${lblName}:</span>
                     <span id="sidebar-cam-scale-val" class="font-mono-num shrink-0" style="color: var(--accent-text);">${curDefSc.toFixed(2)}x</span>
                   </div>
                   <input id="sidebar-cam-scale" data-scale-dev-type="${activeDevType}" type="range" min="0.5" max="2.5" step="0.05" value="${curDefSc}" class="w-full cad-slider" />
@@ -2082,7 +2207,7 @@
             </div>
             <label class="flex items-center gap-2 text-[11px] text-sub cursor-pointer pt-0.5 select-none">
               <input type="checkbox" id="chk-cable-is-main" ${state.cableIsMain ? 'checked' : ''} class="accent-amber-600" />
-              <span>สายหลัก Main (สีสลับขาว)</span>
+              <span>สายหลัก Main</span>
             </label>
             <details class="pt-1">
               <summary class="text-[11px] text-dim hover:text-main cursor-pointer flex items-center justify-between list-none py-0.5">
@@ -2135,13 +2260,13 @@
             </div>
             <div class="grid grid-cols-4 gap-0.5 cad-input p-0.5 rounded-md text-[10px]">
               <button data-cat="all" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'all' ? 'cad-sub-active' : 'cad-sub-idle'}">ทั้งหมด</button>
-              <button data-cat="camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'camera' ? 'cad-sub-active' : 'cad-sub-idle'}">กล้อง</button>
-              <button data-cat="dome_camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'dome_camera' ? 'cad-sub-active' : 'cad-sub-idle'}">โดม</button>
+              <button data-cat="camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'camera' ? 'cad-sub-active' : 'cad-sub-idle'}">CCTV</button>
+              <button data-cat="dome_camera" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'dome_camera' ? 'cad-sub-active' : 'cad-sub-idle'}">Dome</button>
               <button data-cat="nvr" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'nvr' ? 'cad-sub-active' : 'cad-sub-idle'}">NVR</button>
               <button data-cat="switch" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'switch' ? 'cad-sub-active' : 'cad-sub-idle'}">Switch</button>
               <button data-cat="poe_extender" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'poe_extender' ? 'cad-sub-active' : 'cad-sub-idle'}">PoE</button>
               <button data-cat="router" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'router' ? 'cad-sub-active' : 'cad-sub-idle'}">WiFi</button>
-              <button data-cat="pc" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'pc' ? 'cad-sub-active' : 'cad-sub-idle'}">PC/จอ</button>
+              <button data-cat="pc" class="dev-cat-btn py-1 rounded font-medium ${state.deviceCategoryFilter === 'pc' ? 'cad-sub-active' : 'cad-sub-idle'}">PC/Mon</button>
             </div>
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-dim text-xs"></i>
@@ -2152,6 +2277,10 @@
           </div>
         `;
         bindToolButtons();
+        const detailsStructLayers = document.getElementById('details-struct-layers');
+        if (detailsStructLayers) detailsStructLayers.ontoggle = () => { state.structLayersOpen = detailsStructLayers.open; };
+        const detailsFloorMgmt = document.getElementById('details-floor-mgmt');
+        if (detailsFloorMgmt) detailsFloorMgmt.ontoggle = () => { state.floorMgmtOpen = detailsFloorMgmt.open; };
         const selCable = document.getElementById('select-cable-type');
         if (selCable) selCable.onchange = (e) => { state.cableType = e.target.value; };
         const chkMain = document.getElementById('chk-cable-is-main');
@@ -2284,7 +2413,7 @@
                 </div>
                 <div class="space-y-1 pt-1 border-t border-cad">
                   <div class="flex items-center justify-between text-[11px]">
-                    <span class="text-dim">ความหนาเส้น (m.):</span>
+                    <span class="text-dim">ความหนาเส้น:</span>
                     <span id="sidebar-wall-w-val" class="font-mono-num" style="color: var(--accent-text);">${toMeters(state.wallWidth || (WALL_STYLES[state.wallStyle] || WALL_STYLES.solid).width)} m.</span>
                   </div>
                   <input id="sidebar-wall-width" type="range" min="0.05" max="2.5" step="0.05" value="${toMeters(state.wallWidth || (WALL_STYLES[state.wallStyle] || WALL_STYLES.solid).width)}" class="w-full cad-slider" />
@@ -2292,12 +2421,12 @@
               </div>
             ` : ''}
 
-            ${renderToolBtn('zone', 'fa-vector-square', 'ตีกรอบพื้นที่ / เขตห้ามเข้า')}
+            ${renderToolBtn('zone', 'fa-vector-square', 'ตีกรอบพื้นที่')}
             ${state.tool === 'zone' ? `
               <div class="cad-card border rounded-md p-2 space-y-1.5">
                 <div class="grid grid-cols-2 gap-0.5 cad-input p-0.5 rounded text-[11px]">
                   <button data-zmode="rect" class="zmode-btn py-1 rounded font-medium ${state.zoneMode === 'rect' ? 'cad-sub-active' : 'cad-sub-idle'}">สี่เหลี่ยม</button>
-                  <button data-zmode="polygon" class="zmode-btn py-1 rounded font-medium ${state.zoneMode === 'polygon' ? 'cad-sub-active' : 'cad-sub-idle'}">อิสระ (L / P)</button>
+                  <button data-zmode="polygon" class="zmode-btn py-1 rounded font-medium ${state.zoneMode === 'polygon' ? 'cad-sub-active' : 'cad-sub-idle'}">อิสระ</button>
                 </div>
                 <div>
                   <label class="text-[11px] text-dim block mb-1">ประเภทพื้นที่:</label>
@@ -2308,11 +2437,11 @@
               </div>
             ` : ''}
 
-            ${renderToolBtn('entry', 'fa-door-open', 'ทางเข้าออก (ประตู / เลื่อน)')}
+            ${renderToolBtn('entry', 'fa-door-open', 'ทางเข้าออก')}
             ${state.tool === 'entry' ? `
               <div class="cad-card border rounded-md p-2 space-y-1.5">
                 <div class="grid grid-cols-2 gap-0.5 cad-input p-0.5 rounded text-[11px]">
-                  <button data-dmode="swing" class="dmode-btn py-1 rounded font-medium ${state.doorMode === 'swing' ? 'cad-sub-active' : 'cad-sub-idle'}">ประตู (สวิง)</button>
+                  <button data-dmode="swing" class="dmode-btn py-1 rounded font-medium ${state.doorMode === 'swing' ? 'cad-sub-active' : 'cad-sub-idle'}">ประตูสวิง</button>
                   <button data-dmode="sliding" class="dmode-btn py-1 rounded font-medium ${state.doorMode === 'sliding' ? 'cad-sub-active' : 'cad-sub-idle'}">ประตูเลื่อน</button>
                 </div>
                 ${state.doorMode === 'sliding' ? `
@@ -2336,29 +2465,29 @@
             </div>
             ${state.tool === 'pillar' ? `
               <div class="cad-card border rounded-md p-2 space-y-1.5 text-[11px]">
-                <div class="text-dim font-medium">ขนาดเสาเริ่มต้น (Default)</div>
+                <div class="text-dim font-medium">ขนาดเสาเริ่มต้น</div>
                 <select id="sidebar-pillar-shape" class="cad-input w-full rounded px-2 py-1 text-xs">
                   <option value="rect" ${(state.defaultPillarShape || 'rect') === 'rect' ? 'selected' : ''}>เสาสี่เหลี่ยม</option>
                   <option value="circle" ${state.defaultPillarShape === 'circle' ? 'selected' : ''}>เสาต้นกลม / วงรี</option>
                 </select>
                 <div class="grid grid-cols-2 gap-1.5">
                   <div>
-                    <label class="text-[10px] text-dim block">กว้าง (m.)</label>
+                    <label class="text-[10px] text-dim block">กว้าง m.</label>
                     <input id="sidebar-pillar-w" type="number" step="0.1" min="0.2" max="10" value="${toMeters(state.defaultPillarWidth || 24)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                   </div>
                   <div>
-                    <label class="text-[10px] text-dim block">ยาว (m.)</label>
+                    <label class="text-[10px] text-dim block">ยาว m.</label>
                     <input id="sidebar-pillar-h" type="number" step="0.1" min="0.2" max="10" value="${toMeters(state.defaultPillarHeight || 24)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                   </div>
                 </div>
               </div>
             ` : ''}
 
-            ${renderToolBtn('dimension', 'fa-ruler-horizontal', 'เส้นบอกระยะถาวร (m.)')}
+            ${renderToolBtn('dimension', 'fa-ruler-horizontal', 'เส้นบอกระยะถาวร')}
           </div>
 
           <!-- Structure-Mode Dedicated Layers (Show/Hide & Lock) -->
-          <details class="pt-2 border-t border-cad group" open>
+          <details id="details-struct-layers" class="pt-2 border-t border-cad group" ${state.structLayersOpen ? 'open' : ''}>
             <summary class="text-[11px] font-semibold uppercase tracking-wider text-dim cursor-pointer flex items-center justify-between list-none py-1">
               <span><i class="fa-solid fa-layer-group mr-1.5"></i>เลเยอร์โครงสร้าง</span>
               <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
@@ -2409,17 +2538,17 @@
                   <input id="bg-opacity-slider" type="range" min="10" max="100" value="${Math.round(state.bgImage.opacity * 100)}" class="w-full cad-slider" />
                   <div class="grid grid-cols-2 gap-1.5">
                     <div>
-                      <label class="text-[10px] text-dim block">กว้าง (m.)</label>
+                      <label class="text-[10px] text-dim block">กว้าง m.</label>
                       <input id="bg-width-input" type="number" step="1" min="5" value="${toMeters(state.bgImage.width)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                     </div>
                     <div>
-                      <label class="text-[10px] text-dim block">ยาว (m.)</label>
+                      <label class="text-[10px] text-dim block">ยาว m.</label>
                       <input id="bg-height-input" type="number" step="1" min="5" value="${toMeters(state.bgImage.height)}" class="cad-input w-full rounded px-2 py-1 text-xs font-mono-num" />
                     </div>
                   </div>
                   <div class="space-y-1.5 pt-1 border-t border-cad">
                     <div class="flex items-center justify-between gap-1.5">
-                      <span class="text-dim">หมุนภาพ (ซ้าย / ขวา):</span>
+                      <span class="text-dim">หมุนภาพ:</span>
                       <div class="flex items-center gap-1">
                         <input id="bg-angle-input" type="number" min="-180" max="180" step="0.25" value="${Number.isFinite(state.bgImage.angle) ? state.bgImage.angle : 0}" class="cad-input w-16 rounded px-1.5 py-0.5 text-[11px] font-mono-num text-right" />
                         <span class="text-dim">°</span>
@@ -2448,9 +2577,9 @@
           </details>
 
           <!-- Floor Management Section (Copy Structure / Clear Floor) -->
-          <details class="pt-2 border-t border-cad group">
+          <details id="details-floor-mgmt" class="pt-2 border-t border-cad group" ${state.floorMgmtOpen ? 'open' : ''}>
             <summary class="text-[11px] font-semibold uppercase tracking-wider text-dim cursor-pointer flex items-center justify-between list-none py-1">
-              <span><i class="fa-solid fa-layer-group mr-1.5"></i>จัดการชั้น (${escapeHtml(getActiveFloor().name)})</span>
+              <span><i class="fa-solid fa-layer-group mr-1.5"></i>จัดการชั้น: ${escapeHtml(getActiveFloor().name)}</span>
               <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
             </summary>
             <div class="pt-2 space-y-2 text-[11px]">
@@ -2490,7 +2619,7 @@
             <div class="text-[11px] font-semibold uppercase tracking-wider text-dim">จัดการผัง & กู้คืน</div>
             <button id="btn-new-blank" class="cad-btn w-full py-1.5 px-2.5 rounded-md text-xs flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-file"></i>
-              <span>เริ่มผังเปล่า (ล้างทั้งหมด)</span>
+              <span>เริ่มผังเปล่า</span>
             </button>
             <button id="btn-load-sample" class="cad-btn w-full py-1.5 px-2.5 rounded-md text-xs flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-warehouse"></i>
@@ -2503,6 +2632,10 @@
           </div>
         `;
         bindToolButtons();
+        const detailsStructLayers = document.getElementById('details-struct-layers');
+        if (detailsStructLayers) detailsStructLayers.ontoggle = () => { state.structLayersOpen = detailsStructLayers.open; };
+        const detailsFloorMgmt = document.getElementById('details-floor-mgmt');
+        if (detailsFloorMgmt) detailsFloorMgmt.ontoggle = () => { state.floorMgmtOpen = detailsFloorMgmt.open; };
 
         const selWall = document.getElementById('select-wall-style');
         if (selWall) {
@@ -2901,41 +3034,52 @@
             <div class="space-y-1">
               <label class="text-dim">สถานะ</label>
               <select id="insp-dev-status" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main">
-                <option value="online" ${dev.status === 'online' ? 'selected' : ''}>ปกติ (Online)</option>
+                <option value="online" ${dev.status === 'online' ? 'selected' : ''}>ปกติ</option>
                 <option value="maintenance" ${dev.status === 'maintenance' ? 'selected' : ''}>ซ่อมบำรุง</option>
-                <option value="offline" ${dev.status === 'offline' ? 'selected' : ''}>ออฟไลน์ (Offline)</option>
+                <option value="offline" ${dev.status === 'offline' ? 'selected' : ''}>ออฟไลน์</option>
               </select>
             </div>
           </div>
 
           <div class="space-y-1">
-            <label class="text-dim">S/N (Serial Number)</label>
+            <label class="text-dim">Serial Number</label>
             <input id="insp-dev-sn" type="text" value="${escapeHtml(dev.sn)}" placeholder="ระบุ Serial Number" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-dim">MAC Address</label>
+            <input id="insp-dev-mac" type="text" value="${escapeHtml(dev.mac)}" placeholder="AA:BB:CC:DD:EE:FF" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1">
-              <label class="text-dim">รุ่น (Model)</label>
-              <input id="insp-dev-model" type="text" value="${escapeHtml(dev.model)}" placeholder="เช่น DS-2CD2043" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+              <label class="text-dim">ผู้ผลิต</label>
+              <input id="insp-dev-manufacturer" type="text" value="${escapeHtml(dev.manufacturer)}" placeholder="เช่น Hikvision, Dahua" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
             <div class="space-y-1">
-              <label class="text-dim">สเปค (Spec)</label>
-              <input id="insp-dev-spec" type="text" value="${escapeHtml(dev.spec)}" placeholder="เช่น 4MP PoE IP67" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+              <label class="text-dim">Model</label>
+              <input id="insp-dev-model" type="text" value="${escapeHtml(dev.model)}" placeholder="เช่น DS-2CD2043" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
           </div>
 
-          <div class="space-y-1">
-            <label class="text-dim">พอร์ตที่เชื่อมต่อ (Port)</label>
-            <input id="insp-dev-port" type="text" value="${escapeHtml(dev.port)}" placeholder="เช่น SW-01 Port 4" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="text-dim">Spec</label>
+              <input id="insp-dev-spec" type="text" value="${escapeHtml(dev.spec)}" placeholder="เช่น 4MP PoE IP67" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-dim">Port ที่เชื่อมต่อ</label>
+              <input id="insp-dev-port" type="text" value="${escapeHtml(dev.port)}" placeholder="เช่น SW-01 Port 4" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
+            </div>
           </div>
 
           ${dev.type === 'camera' || dev.type === 'dome_camera' ? `
             <div class="cad-card border p-2.5 rounded-md space-y-2">
               ${dev.type === 'dome_camera' ? `
                 <div class="space-y-1 pb-1.5 border-b border-cad">
-                  <span class="text-dim text-[11px] block">โหมดมุมมองกล้องโดม</span>
+                  <span class="text-dim text-[11px] block">โหมดมุมมอง Dome Camera</span>
                   <div class="grid grid-cols-2 gap-1 cad-input p-0.5 rounded-md text-[11px]">
-                    <button type="button" data-dome-mode="directional" ${isEditable ? '' : 'disabled'} class="dome-fov-mode-btn py-1 rounded font-medium ${(dev.fovMode || 'directional') === 'directional' ? 'cad-sub-active' : 'cad-sub-idle'}">ปกติ (ตามองศา)</button>
+                    <button type="button" data-dome-mode="directional" ${isEditable ? '' : 'disabled'} class="dome-fov-mode-btn py-1 rounded font-medium ${(dev.fovMode || 'directional') === 'directional' ? 'cad-sub-active' : 'cad-sub-idle'}">ตามองศา</button>
                     <button type="button" data-dome-mode="360" ${isEditable ? '' : 'disabled'} class="dome-fov-mode-btn py-1 rounded font-medium ${dev.fovMode === '360' ? 'cad-sub-active' : 'cad-sub-idle'}">รอบทิศ 360°</button>
                   </div>
                 </div>
@@ -2947,20 +3091,20 @@
                 </div>
                 <input id="insp-dev-angle" type="range" min="0" max="359" value="${dev.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
                 <div class="flex justify-between">
-                  <span class="text-sub">ความกว้างเลนส์ (FOV)</span>
+                  <span class="text-sub">ความกว้างเลนส์</span>
                   <span id="insp-fov-val" class="font-mono-num" style="color: var(--accent-text);">${dev.fov}°</span>
                 </div>
                 <input id="insp-dev-fov" type="range" min="25" max="140" value="${dev.fov}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
               ` : `<div class="text-[11px] text-dim text-center py-0.5"><i class="fa-solid fa-circle-dot mr-1"></i>กำลังแสดงมุมมองรอบทิศ 360°</div>`}
               <div class="flex justify-between">
-                <span class="text-sub">ระยะมองเห็น (Range)</span>
+                <span class="text-sub">ระยะมองเห็น</span>
                 <span id="insp-fov-range-val" class="font-mono-num" style="color: var(--accent-text);">${toMeters(dev.fovRange || 115)} m.</span>
               </div>
               <input id="insp-dev-fov-range" type="range" min="3" max="35" step="0.5" value="${toMeters(dev.fovRange || 115)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
               <div class="pt-1 border-t border-cad space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-sub">ขนาดกล้อง</span>
-                  <span id="insp-cam-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getCameraScale(dev).toFixed(2)}x ${dev.scale ? '' : '(เริ่มต้น)'}</span>
+                  <span id="insp-cam-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getCameraScale(dev).toFixed(2)}x ${dev.scale ? '' : 'เริ่มต้น'}</span>
                 </div>
                 <input id="insp-cam-scale" type="range" min="0.5" max="2.5" step="0.05" value="${getCameraScale(dev)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
                 ${isEditable ? `
@@ -2976,7 +3120,7 @@
           ${dev.type === 'switch' || dev.type === 'nvr' || dev.type === 'monitor' || dev.type === 'poe_extender' || dev.type === 'pc' || dev.type === 'router' ? `
             <div class="cad-card border p-2.5 rounded-md space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-sub">องศาการหมุน (${DEVICE_META[dev.type]?.label || ''})</span>
+                <span class="text-sub">องศาการหมุน</span>
                 <span id="insp-angle-val" class="font-mono-num" style="color: var(--accent-text);">${dev.angle || 0}°</span>
               </div>
               <input id="insp-dev-angle" type="range" min="0" max="359" step="1" value="${dev.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
@@ -2988,7 +3132,7 @@
               <div class="pt-1.5 border-t border-cad space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-sub">ขนาดอุปกรณ์</span>
-                  <span id="insp-dev-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getDeviceScale(dev).toFixed(2)}x ${dev.scale ? '' : '(เริ่มต้น)'}</span>
+                  <span id="insp-dev-scale-val" class="font-mono-num" style="color: var(--accent-text);">${getDeviceScale(dev).toFixed(2)}x ${dev.scale ? '' : 'เริ่มต้น'}</span>
                 </div>
                 <input id="insp-dev-scale" type="range" min="0.5" max="2.5" step="0.05" value="${getDeviceScale(dev)}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
                 ${isEditable ? `
@@ -3021,7 +3165,7 @@
               <div class="space-y-1.5">
                 <div class="grid ${dev.type === 'switch' || dev.type === 'nvr' ? 'grid-cols-[1fr_72px_44px]' : 'grid-cols-[1fr_64px_44px]'} gap-1.5 text-[10px] text-dim px-1">
                   <span>อุปกรณ์ปลายทาง</span>
-                  <span>พอร์ต (Port)</span>
+                  <span>Port</span>
                   <span class="text-right">ระยะ</span>
                 </div>
                 ${connectedCables.map(c => {
@@ -3105,6 +3249,8 @@
           bindTextInput('insp-dev-name', 'name');
           bindTextInput('insp-dev-ip', 'ip');
           bindTextInput('insp-dev-sn', 'sn');
+          bindTextInput('insp-dev-mac', 'mac');
+          bindTextInput('insp-dev-manufacturer', 'manufacturer');
           bindTextInput('insp-dev-model', 'model');
           bindTextInput('insp-dev-spec', 'spec');
           bindTextInput('insp-dev-port', 'port');
@@ -3290,12 +3436,12 @@
 
           <div class="cad-card border rounded-md p-2.5 space-y-2">
             <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
-              <span class="text-sub font-medium">สายหลัก Main (สีสลับขาว)</span>
+              <span class="text-sub font-medium">สายหลัก Main</span>
               <input id="insp-cab-main" type="checkbox" ${cable.isMain ? 'checked' : ''} ${isEditable ? '' : 'disabled'} class="accent-amber-600 w-4 h-4" />
             </label>
             <div class="pt-1.5 border-t border-cad space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-dim">ความหนาเส้นสาย (ละเอียด)</span>
+                <span class="text-dim">ความหนาเส้นสาย</span>
                 ${isEditable && cable.width ? `<button id="btn-cab-width-reset" type="button" class="text-[10px] hover:underline" style="color: var(--accent-text);">ใช้ค่าเริ่มต้น</button>` : `<span class="text-[10px] text-dim">${cable.width ? 'กำหนดเอง' : 'ค่าเริ่มต้น'}</span>`}
               </div>
               <div class="flex items-center gap-2">
@@ -3321,7 +3467,7 @@
           </div>
 
           <div class="space-y-1">
-            <label class="text-dim">ป้ายกำกับสาย (Label)</label>
+            <label class="text-dim">ป้ายกำกับสาย</label>
             <input id="insp-cab-label" type="text" value="${escapeHtml(cable.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
           </div>
 
@@ -3439,7 +3585,7 @@
             </div>
             <div class="cad-card border rounded-md p-2 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-dim">ความหนาเส้นกำแพง (m.)</span>
+                <span class="text-dim">ความหนาเส้นกำแพง m.</span>
                 ${isEditable && st.width ? `<button id="btn-wall-w-reset" type="button" class="text-[10px] hover:underline" style="color: var(--accent-text);">ค่าเริ่มต้น</button>` : `<span class="text-[10px] text-dim">${st.width ? 'กำหนดเอง' : 'ค่าเริ่มต้น'}</span>`}
               </div>
               <div class="flex items-center gap-2">
@@ -3457,11 +3603,12 @@
           extraHtml = `
             <div id="insp-st-metric" class="cad-card border p-2 rounded-md font-mono-num" style="color: var(--accent-text);">ระยะที่วัดได้: ${lenM} m.</div>
             <div class="space-y-1">
-              <label class="text-dim">ข้อความกำกับระยะ (เว้นว่างใช้ค่าจริง)</label>
+              <label class="text-dim">ข้อความกำกับระยะ</label>
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" placeholder="${lenM} m." ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
           `;
         } else if (st.type === 'zone') {
+          const isLane = st.zoneStyle === 'vehicle_lane';
           extraHtml = `
             <div class="space-y-1">
               <label class="text-dim">ประเภทพื้นที่</label>
@@ -3475,16 +3622,41 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="text-dim">ความกว้าง (m.)</label>
+                <label class="text-dim">ความกว้าง m.</label>
                 <input id="insp-st-w" type="number" step="0.5" min="1" value="${toMeters(st.width)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
               <div class="space-y-1">
-                <label class="text-dim">ความยาว (m.)</label>
+                <label class="text-dim">ความยาว m.</label>
                 <input id="insp-st-h" type="number" step="0.5" min="1" value="${toMeters(st.height)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
             </div>
+            ${isLane ? `
+              <div class="cad-card border rounded-md p-2.5 space-y-2">
+                <div class="text-sub font-medium text-[11px]"><i class="fa-solid fa-arrows-left-right mr-1" style="color:#e0524c"></i>ตั้งค่าลูกศรทางเดินรถ</div>
+                <div class="grid grid-cols-2 gap-1 cad-input p-0.5 rounded text-[11px]">
+                  <button type="button" data-lane-flow="oneway" ${isEditable ? '' : 'disabled'} class="lane-flow-btn py-1 rounded font-medium ${(st.laneFlow || 'oneway') === 'oneway' ? 'cad-sub-active' : 'cad-sub-idle'}">ทางเดียว →</button>
+                  <button type="button" data-lane-flow="twoway" ${isEditable ? '' : 'disabled'} class="lane-flow-btn py-1 rounded font-medium ${st.laneFlow === 'twoway' ? 'cad-sub-active' : 'cad-sub-idle'}">ไป-กลับ 2 ทาง ⇄</button>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-dim text-[11px]">รูปแบบเส้นทาง / ทางเลี้ยว</label>
+                  <select id="insp-lane-pattern" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded px-2 py-1 text-xs">
+                    <option value="straight" ${(st.lanePattern || 'straight') === 'straight' ? 'selected' : ''}>ทางตรง</option>
+                    <option value="turn_right" ${st.lanePattern === 'turn_right' ? 'selected' : ''}>ทางเลี้ยวขวา 90° ↱</option>
+                    <option value="turn_left" ${st.lanePattern === 'turn_left' ? 'selected' : ''}>ทางเลี้ยวซ้าย 90° ↰</option>
+                    <option value="t_junction" ${st.lanePattern === 't_junction' ? 'selected' : ''}>ทางแยกตัว T ⊥</option>
+                    <option value="cross" ${st.lanePattern === 'cross' ? 'selected' : ''}>ทางแยก 4 แยก ✚</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="text-dim">องศาทิศทางลูกศร</label><span id="insp-lane-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.laneAngle || 0}°</span></div>
+                  <input id="insp-lane-angle" type="range" min="0" max="359" step="1" value="${st.laneAngle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+                  ${isEditable ? `<button id="btn-lane-rot-90" type="button" class="cad-btn w-full py-1 rounded text-[10px]"><i class="fa-solid fa-rotate-right mr-1"></i>หมุนทิศทาง +90°</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
           `;
         } else if (st.type === 'polygon') {
+          const isLane = st.zoneStyle === 'vehicle_lane';
           const edgeRows = st.points.map((p, idx) => {
             const next = st.points[(idx + 1) % st.points.length];
             const lenM = toMeters(Math.hypot(next.x - p.x, next.y - p.y));
@@ -3502,6 +3674,30 @@
               <label class="text-dim">ชื่อพื้นที่ / อาคาร</label>
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
+            ${isLane ? `
+              <div class="cad-card border rounded-md p-2.5 space-y-2">
+                <div class="text-sub font-medium text-[11px]"><i class="fa-solid fa-arrows-left-right mr-1" style="color:#e0524c"></i>ตั้งค่าลูกศรทางเดินรถ</div>
+                <div class="grid grid-cols-2 gap-1 cad-input p-0.5 rounded text-[11px]">
+                  <button type="button" data-lane-flow="oneway" ${isEditable ? '' : 'disabled'} class="lane-flow-btn py-1 rounded font-medium ${(st.laneFlow || 'oneway') === 'oneway' ? 'cad-sub-active' : 'cad-sub-idle'}">ทางเดียว →</button>
+                  <button type="button" data-lane-flow="twoway" ${isEditable ? '' : 'disabled'} class="lane-flow-btn py-1 rounded font-medium ${st.laneFlow === 'twoway' ? 'cad-sub-active' : 'cad-sub-idle'}">ไป-กลับ 2 ทาง ⇄</button>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-dim text-[11px]">รูปแบบเส้นทาง / ทางเลี้ยว</label>
+                  <select id="insp-lane-pattern" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded px-2 py-1 text-xs">
+                    <option value="straight" ${(st.lanePattern || 'straight') === 'straight' ? 'selected' : ''}>ทางตรง</option>
+                    <option value="turn_right" ${st.lanePattern === 'turn_right' ? 'selected' : ''}>ทางเลี้ยวขวา 90° ↱</option>
+                    <option value="turn_left" ${st.lanePattern === 'turn_left' ? 'selected' : ''}>ทางเลี้ยวซ้าย 90° ↰</option>
+                    <option value="t_junction" ${st.lanePattern === 't_junction' ? 'selected' : ''}>ทางแยกตัว T ⊥</option>
+                    <option value="cross" ${st.lanePattern === 'cross' ? 'selected' : ''}>ทางแยก 4 แยก ✚</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="text-dim">องศาทิศทางลูกศร</label><span id="insp-lane-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.laneAngle || 0}°</span></div>
+                  <input id="insp-lane-angle" type="range" min="0" max="359" step="1" value="${st.laneAngle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
+                  ${isEditable ? `<button id="btn-lane-rot-90" type="button" class="cad-btn w-full py-1 rounded text-[10px]"><i class="fa-solid fa-rotate-right mr-1"></i>หมุนทิศทาง +90°</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
             <div class="cad-card border rounded-md p-2 space-y-1 text-[11px]">
               <div class="text-dim font-medium">ระยะแนวเส้นตรงแต่ละด้าน (${st.points.length} ด้าน)</div>
               <div id="insp-poly-edges" class="max-h-36 overflow-y-auto pr-0.5">${edgeRows}</div>
@@ -3519,20 +3715,20 @@
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
             <div class="space-y-1">
-              <label class="text-dim">ความยาวช่องประตู (m.)</label>
+              <label class="text-dim">ความยาวช่องประตู m.</label>
               <input id="insp-door-len" type="number" step="0.5" min="1" max="30" value="${toMeters(st.length || 35)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
               <label class="text-dim">ลูกศรเข้า-ออก</label>
               <select id="insp-door-arrow" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">
-                <option value="both" ${st.arrowDir === 'both' ? 'selected' : ''}>เข้า-ออก 2 ทาง (IN / OUT)</option>
-                <option value="in" ${st.arrowDir === 'in' ? 'selected' : ''}>ทางเข้า (IN)</option>
-                <option value="out" ${st.arrowDir === 'out' ? 'selected' : ''}>ทางออก (OUT)</option>
+                <option value="both" ${st.arrowDir === 'both' ? 'selected' : ''}>เข้า-ออก 2 ทาง</option>
+                <option value="in" ${st.arrowDir === 'in' ? 'selected' : ''}>ทางเข้า</option>
+                <option value="out" ${st.arrowDir === 'out' ? 'selected' : ''}>ทางออก</option>
                 <option value="none" ${st.arrowDir === 'none' ? 'selected' : ''}>ไม่แสดงลูกศร</option>
               </select>
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการวาง (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
+              <div class="flex justify-between"><label class="text-dim">องศาการวาง</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
               <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
             ${isEditable ? `
@@ -3548,7 +3744,7 @@
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
             <div class="space-y-1">
-              <label class="text-dim">ความยาวประตูเลื่อน (m.)</label>
+              <label class="text-dim">ความยาวประตูเลื่อน m.</label>
               <input id="insp-door-len" type="number" step="0.5" min="1" max="50" value="${toMeters(st.length || 60)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
@@ -3562,14 +3758,14 @@
             <div class="space-y-1">
               <label class="text-dim">ลูกศรเข้า-ออก</label>
               <select id="insp-door-arrow" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main">
-                <option value="both" ${st.arrowDir === 'both' ? 'selected' : ''}>เข้า-ออก 2 ทาง (IN / OUT)</option>
-                <option value="in" ${st.arrowDir === 'in' ? 'selected' : ''}>ทางเข้า (IN)</option>
-                <option value="out" ${st.arrowDir === 'out' ? 'selected' : ''}>ทางออก (OUT)</option>
+                <option value="both" ${st.arrowDir === 'both' ? 'selected' : ''}>เข้า-ออก 2 ทาง</option>
+                <option value="in" ${st.arrowDir === 'in' ? 'selected' : ''}>ทางเข้า</option>
+                <option value="out" ${st.arrowDir === 'out' ? 'selected' : ''}>ทางออก</option>
                 <option value="none" ${st.arrowDir === 'none' ? 'selected' : ''}>ไม่แสดงลูกศร</option>
               </select>
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาแนวรางเลื่อน (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
+              <div class="flex justify-between"><label class="text-dim">องศาแนวรางเลื่อน</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle}°</span></div>
               <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
@@ -3580,11 +3776,11 @@
               <input id="insp-st-label" type="text" value="${escapeHtml(st.label)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main" />
             </div>
             <div class="space-y-1">
-              <label class="text-dim">ความยาวหน้าต่าง (m.)</label>
+              <label class="text-dim">ความยาวหน้าต่าง m.</label>
               <input id="insp-door-len" type="number" step="0.5" min="0.5" max="40" value="${toMeters(st.length || 40)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2.5 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการวาง (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
+              <div class="flex justify-between"><label class="text-dim">องศาการวาง</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
               <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
@@ -3596,11 +3792,11 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="text-dim">ความกว้าง (m.)</label>
+                <label class="text-dim">ความกว้าง m.</label>
                 <input id="insp-st-w" type="number" step="0.5" min="1" value="${toMeters(st.width || 30)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
               <div class="space-y-1">
-                <label class="text-dim">ความยาว (m.)</label>
+                <label class="text-dim">ความยาว m.</label>
                 <input id="insp-st-h" type="number" step="0.5" min="1" value="${toMeters(st.height || 60)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
             </div>
@@ -3609,7 +3805,7 @@
               <input id="insp-st-steps" type="number" min="3" max="30" value="${st.steps || 8}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between"><label class="text-dim">องศาการหมุน (0–360°)</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
+              <div class="flex justify-between"><label class="text-dim">องศาการหมุน</label><span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span></div>
               <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
             </div>
           `;
@@ -3631,11 +3827,11 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="text-dim">ความกว้าง (m.)</label>
+                <label class="text-dim">ความกว้าง m.</label>
                 <input id="insp-pillar-w" type="number" step="0.2" min="0.4" max="20" value="${toMeters(pw)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
               <div class="space-y-1">
-                <label class="text-dim">ความยาว (m.)</label>
+                <label class="text-dim">ความยาว m.</label>
                 <input id="insp-pillar-h" type="number" step="0.2" min="0.4" max="20" value="${toMeters(ph)}" ${isEditable ? '' : 'disabled'} class="cad-input w-full rounded-md px-2 py-1.5 text-main font-mono-num" />
               </div>
             </div>
@@ -3643,7 +3839,7 @@
               <button id="btn-pillar-set-def" type="button" class="cad-btn w-full py-1 rounded text-[11px] flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-thumbtack"></i> ตั้งขนาด/รูปทรงนี้เป็นค่าเริ่มต้น
               </button>
-              <div class="text-[11px] text-dim"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ลากจุดมุมขวาล่างของเสาบนผังเพื่อปรับขนาดอิสระ (กด Shift เพื่อคงสัดส่วน)</div>
+              <div class="text-[11px] text-dim"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>ลากจุดมุมขวาล่างของเสาบนผังเพื่อปรับขนาดอิสระ กด Shift เพื่อคงสัดส่วน</div>
             ` : ''}
           `;
         } else if (st.type === 'text') {
@@ -3658,7 +3854,7 @@
             </div>
             <div class="cad-card border p-2.5 rounded-md space-y-2">
               <div class="flex justify-between">
-                <label class="text-dim">องศาการหมุนป้ายชื่อ (0–360°)</label>
+                <label class="text-dim">องศาการหมุนป้ายชื่อ</label>
                 <span id="insp-door-ang-val" class="font-mono-num" style="color: var(--accent-text);">${st.angle || 0}°</span>
               </div>
               <input id="insp-door-angle" type="range" min="0" max="359" step="1" value="${st.angle || 0}" ${isEditable ? '' : 'disabled'} class="w-full cad-slider" />
@@ -3720,7 +3916,46 @@
           if (btnWallWReset) {
             btnWallWReset.onclick = () => { pushHistory(); st.width = null; renderStructure(); renderInspector(); scheduleAutoSave(true); };
           }
-          if (document.getElementById('insp-st-zstyle')) document.getElementById('insp-st-zstyle').onchange = (e) => { pushHistory(); st.zoneStyle = e.target.value; renderStructure(); scheduleAutoSave(true); };
+          if (document.getElementById('insp-st-zstyle')) {
+            document.getElementById('insp-st-zstyle').onchange = (e) => {
+              pushHistory();
+              st.zoneStyle = e.target.value;
+              if (st.zoneStyle === 'vehicle_lane') {
+                if (!st.laneFlow) st.laneFlow = 'oneway';
+                if (!st.lanePattern) st.lanePattern = 'straight';
+                if (!Number.isFinite(st.laneAngle)) st.laneAngle = (st.type === 'zone' && st.height > st.width) ? 90 : 0;
+              }
+              renderStructure(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
+          content.querySelectorAll('.lane-flow-btn').forEach(btn => {
+            btn.onclick = () => {
+              pushHistory();
+              st.laneFlow = btn.dataset.laneFlow;
+              renderStructure(); renderInspector(); scheduleAutoSave(true);
+            };
+          });
+          const lanePatEl = document.getElementById('insp-lane-pattern');
+          if (lanePatEl) lanePatEl.onchange = (e) => { pushHistory(); st.lanePattern = e.target.value; renderStructure(); scheduleAutoSave(true); };
+          const laneAngEl = document.getElementById('insp-lane-angle');
+          if (laneAngEl) {
+            laneAngEl.onpointerdown = () => { if (!laneAngEl.dataset.histSaved) { pushHistory(); laneAngEl.dataset.histSaved = '1'; } };
+            laneAngEl.onchange = () => { delete laneAngEl.dataset.histSaved; scheduleAutoSave(true); };
+            laneAngEl.oninput = (e) => {
+              st.laneAngle = parseInt(e.target.value) || 0;
+              const av = document.getElementById('insp-lane-ang-val');
+              if (av) av.textContent = st.laneAngle + '°';
+              renderStructure(); scheduleAutoSave(false);
+            };
+          }
+          const btnLaneRot90 = document.getElementById('btn-lane-rot-90');
+          if (btnLaneRot90) {
+            btnLaneRot90.onclick = () => {
+              pushHistory();
+              st.laneAngle = ((st.laneAngle || 0) + 90) % 360;
+              renderStructure(); renderInspector(); scheduleAutoSave(true);
+            };
+          }
           if (document.getElementById('btn-pop-poly-pt')) document.getElementById('btn-pop-poly-pt').onclick = () => { pushHistory(); st.points.pop(); renderStructure(); renderHandles(); renderInspector(); scheduleAutoSave(true); };
           if (document.getElementById('insp-st-w')) {
             document.getElementById('insp-st-w').onchange = (e) => { pushHistory(); st.width = Math.max(10, toPx(e.target.value) || 10); renderStructure(); renderHandles(); scheduleAutoSave(true); };
@@ -3933,6 +4168,72 @@
       return arrows;
     }
 
+    function renderVehicleLaneArrows(cx, cy, boxW, boxH, st, isDay) {
+      const col = isDay ? '#b91c1c' : '#ef4444';
+      const flow = st.laneFlow === 'twoway' ? 'twoway' : 'oneway';
+      const pat = st.lanePattern || 'straight';
+      const ang = Number.isFinite(st.laneAngle) ? st.laneAngle : 0;
+
+      const drawStraightGlyph = (gx, gy) => `
+        <g transform="translate(${gx}, ${gy}) rotate(${ang})">
+          <line x1="-14" y1="0" x2="14" y2="0" stroke="${col}" stroke-width="2.2" stroke-linecap="round" />
+          <polygon points="16,0 9,-4.5 9,4.5" fill="${col}" />
+          ${flow === 'twoway' ? `<polygon points="-16,0 -9,-4.5 -9,4.5" fill="${col}" />` : ''}
+        </g>
+      `;
+
+      if (pat === 'straight') {
+        // Repeat arrows neatly along the main axis if rectangular lane is long
+        const rad = (ang * Math.PI) / 180;
+        const ux = Math.cos(rad), uy = Math.sin(rad);
+        const span = Math.abs(ux) * boxW + Math.abs(uy) * boxH;
+        const count = Math.max(1, Math.min(8, Math.floor(span / 68)));
+        if (count <= 1) return `<g class="pointer-events-none" opacity="0.88">${drawStraightGlyph(cx, cy)}</g>`;
+        const step = (span - 44) / count;
+        let out = '';
+        for (let i = 0; i < count; i++) {
+          const off = (i - (count - 1) / 2) * step;
+          out += drawStraightGlyph(+(cx + ux * off).toFixed(1), +(cy + uy * off).toFixed(1));
+        }
+        return `<g class="pointer-events-none" opacity="0.88">${out}</g>`;
+      }
+
+      if (pat === 'turn_right' || pat === 'turn_left') {
+        const flipY = pat === 'turn_left' ? -1 : 1;
+        return `
+          <g transform="translate(${cx}, ${cy}) rotate(${ang}) scale(1, ${flipY})" class="pointer-events-none" opacity="0.9">
+            <path d="M -16 0 L -2 0 Q 8 0 8 10 L 8 15" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="8,18 3.5,11 12.5,11" fill="${col}" />
+            ${flow === 'twoway' ? `<polygon points="-19,0 -12,-4.5 -12,4.5" fill="${col}" />` : ''}
+          </g>
+        `;
+      }
+
+      if (pat === 't_junction') {
+        return `
+          <g transform="translate(${cx}, ${cy}) rotate(${ang})" class="pointer-events-none" opacity="0.9">
+            <line x1="-15" y1="0" x2="15" y2="0" stroke="${col}" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="0" y1="0" x2="0" y2="15" stroke="${col}" stroke-width="2.2" stroke-linecap="round" />
+            <polygon points="18,0 11,-4.2 11,4.2" fill="${col}" />
+            <polygon points="0,18 -4.2,11 4.2,11" fill="${col}" />
+            ${flow === 'twoway' ? `<polygon points="-18,0 -11,-4.2 -11,4.2" fill="${col}" />` : ''}
+          </g>
+        `;
+      }
+
+      // 4-way cross intersection
+      return `
+        <g transform="translate(${cx}, ${cy}) rotate(${ang})" class="pointer-events-none" opacity="0.9">
+          <line x1="-15" y1="0" x2="15" y2="0" stroke="${col}" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="0" y1="-15" x2="0" y2="15" stroke="${col}" stroke-width="2.1" stroke-linecap="round" />
+          <polygon points="18,0 11,-4 11,4" fill="${col}" />
+          <polygon points="-18,0 -11,-4 -11,4" fill="${col}" />
+          <polygon points="0,18 -4,11 4,11" fill="${col}" />
+          <polygon points="0,-18 -4,-11 4,-11" fill="${col}" />
+        </g>
+      `;
+    }
+
     function renderStructure() {
       const layer = document.getElementById('layer-structure');
       const isStructMode = state.mode === 'structure';
@@ -3949,7 +4250,7 @@
 
       layer.innerHTML = sorted.map(st => {
         if (!isStructLayerVisible(st)) return '';
-        if (st.zoneStyle === 'restricted' && !state.visibility.restricted) return '';
+        if ((st.type === 'zone' || st.type === 'polygon') && !isZoneStyleVisible(st.zoneStyle)) return '';
         if (st.type === 'dimension' && !state.visibility.dimensions) return '';
 
         const isSel = state.selectedId === st.id;
@@ -3960,12 +4261,22 @@
           const z = ZONE_STYLES[st.zoneStyle] || ZONE_STYLES.building;
           const fill = isDay ? z.fillDay : z.fillNight;
           const stroke = isSel ? selStroke : (isDay ? z.strokeDay : z.strokeNight);
-          const textColor = st.zoneStyle === 'restricted' ? (isDay ? '#b5403a' : '#c75650') : (isDay ? '#2e2b26' : '#d6d1c7');
+          const textColor = st.zoneStyle === 'restricted' || st.zoneStyle === 'vehicle_lane'
+            ? (isDay ? '#b5403a' : '#ef6c67')
+            : st.zoneStyle === 'staff' ? (isDay ? '#0369a1' : '#38bdf8')
+            : st.zoneStyle === 'machinery' ? (isDay ? '#a16207' : '#facc15')
+            : st.zoneStyle === 'inspection' ? (isDay ? '#c2410c' : '#fb923c')
+            : st.zoneStyle === 'cargo' ? (isDay ? '#2e7d5b' : '#6ee7b7')
+            : (isDay ? '#2e2b26' : '#d6d1c7');
           const labelY = st.zoneStyle === 'restricted' ? (st.y + st.height / 2 + 4) : (st.y + 18);
+          const laneSvg = st.zoneStyle === 'vehicle_lane'
+            ? renderVehicleLaneArrows(st.x + st.width / 2, st.y + st.height / 2, st.width, st.height, st, isDay)
+            : '';
           return `
             <g data-st-id="${st.id}" class="${cls}">
               <rect x="${st.x}" y="${st.y}" width="${st.width}" height="${st.height}" rx="1"
                     fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? z.strokeWidth + 1 : z.strokeWidth}" />
+              ${laneSvg}
               ${st.label ? `<text x="${st.x + st.width / 2}" y="${labelY}" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="600">${escapeHtml(st.label)}</text>` : ''}
             </g>
           `;
@@ -3975,9 +4286,22 @@
           const stroke = isSel ? selStroke : (isDay ? z.strokeDay : z.strokeNight);
           const ptsStr = st.points.map(p => `${p.x},${p.y}`).join(' ');
           const cx = st.points.reduce((s, p) => s + p.x, 0) / st.points.length;
+          const cyMid = st.points.reduce((s, p) => s + p.y, 0) / st.points.length;
+          const minX = Math.min(...st.points.map(p => p.x));
+          const maxX = Math.max(...st.points.map(p => p.x));
           const minY = Math.min(...st.points.map(p => p.y));
-          const cy = st.zoneStyle === 'restricted' ? (st.points.reduce((s, p) => s + p.y, 0) / st.points.length) : (minY + 22);
-          const textColor = st.zoneStyle === 'restricted' ? (isDay ? '#b5403a' : '#c75650') : (isDay ? '#1c1b18' : '#e6e2d8');
+          const maxY = Math.max(...st.points.map(p => p.y));
+          const cy = st.zoneStyle === 'restricted' ? cyMid : (minY + 22);
+          const textColor = st.zoneStyle === 'restricted' || st.zoneStyle === 'vehicle_lane'
+            ? (isDay ? '#b5403a' : '#ef6c67')
+            : st.zoneStyle === 'staff' ? (isDay ? '#0369a1' : '#38bdf8')
+            : st.zoneStyle === 'machinery' ? (isDay ? '#a16207' : '#facc15')
+            : st.zoneStyle === 'inspection' ? (isDay ? '#c2410c' : '#fb923c')
+            : st.zoneStyle === 'cargo' ? (isDay ? '#2e7d5b' : '#6ee7b7')
+            : (isDay ? '#1c1b18' : '#e6e2d8');
+          const laneSvg = st.zoneStyle === 'vehicle_lane'
+            ? renderVehicleLaneArrows(cx, cyMid, maxX - minX, maxY - minY, st, isDay)
+            : '';
           let edgeDimsSvg = '';
           if (isSel && isStructMode) {
             const dimCol = selStroke;
@@ -4004,6 +4328,7 @@
           return `
             <g data-st-id="${st.id}" class="${cls}">
               <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? z.strokeWidth + 1 : z.strokeWidth}" stroke-linejoin="round" />
+              ${laneSvg}
               ${edgeDimsSvg}
               ${st.label ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${textColor}" font-size="12" font-weight="600">${escapeHtml(st.label)}</text>` : ''}
             </g>
@@ -5173,7 +5498,7 @@
             type: devType,
             name: `${prefix}-${String(count).padStart(2, '0')}`,
             ip: `192.168.10.${100 + state.devices.length + 1}`,
-            sn: '', model: '', spec: '', port: '',
+            sn: '', mac: '', manufacturer: '', model: '', spec: '', port: '',
             status: 'online',
             x: snapped.x, y: snapped.y,
             angle: 0,
@@ -5261,10 +5586,11 @@
             return;
           }
 
-          // 2-Click CAD completion for wall & dimension (if already started via click-release)
-          if (interaction.isDrawing && interaction.drawStart && (state.tool === 'wall' || state.tool === 'dimension')) {
+          // 2-Click CAD completion for wall, dimension, rect zone, and stairs (if already started via click-release)
+          const isTwoClickTool = state.tool === 'wall' || state.tool === 'dimension' || (state.tool === 'zone' && state.zoneMode === 'rect') || state.tool === 'stairs';
+          if (interaction.isDrawing && interaction.drawStart && isTwoClickTool) {
             const p1 = interaction.drawStart;
-            const p2 = applyOrtho(p1.x, p1.y, sPt.x, sPt.y);
+            const p2 = (state.tool === 'wall' || state.tool === 'dimension') ? applyOrtho(p1.x, p1.y, sPt.x, sPt.y) : sPt;
             if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 4) {
               pushHistory();
               if (state.tool === 'wall') {
@@ -5275,11 +5601,34 @@
                 };
                 state.structures.push(newW);
                 selectItem(newW.id, 'structure');
-              } else {
+              } else if (state.tool === 'dimension') {
                 state.visibility.dimensions = true;
                 const newDim = { id: genId('st'), type: 'dimension', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, label: '' };
                 state.structures.push(newDim);
                 selectItem(newDim.id, 'structure');
+              } else if (state.tool === 'zone') {
+                if (state.zoneStyle === 'restricted') state.visibility.restricted = true;
+                if (state.zoneVisibility) state.zoneVisibility[state.zoneStyle] = true;
+                const zw = Math.max(10, Math.abs(p2.x - p1.x));
+                const zh = Math.max(10, Math.abs(p2.y - p1.y));
+                const newZ = {
+                  id: genId('st'), type: 'zone', zoneStyle: state.zoneStyle,
+                  x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
+                  width: zw, height: zh,
+                  label: getDefaultZoneLabel(state.zoneStyle),
+                  ...(state.zoneStyle === 'vehicle_lane' ? { laneFlow: 'oneway', lanePattern: 'straight', laneAngle: zh > zw ? 90 : 0 } : {})
+                };
+                state.structures.push(newZ);
+                selectItem(newZ.id, 'structure');
+              } else if (state.tool === 'stairs') {
+                const newStair = {
+                  id: genId('st'), type: 'stairs',
+                  x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
+                  width: Math.max(20, Math.abs(p2.x - p1.x)), height: Math.max(30, Math.abs(p2.y - p1.y)),
+                  angle: 0, steps: 8, label: 'บันได'
+                };
+                state.structures.push(newStair);
+                setTool('select'); selectItem(newStair.id, 'structure');
               }
               interaction.isDrawing = false;
               interaction.drawStart = null;
@@ -5603,12 +5952,17 @@
           }
         }
         if (interaction.isDrawing && interaction.drawStart && interaction.drawCurrent) {
+          // Do not commit a 2-click/drag drawing if the pointer was released over UI controls (e.g. Cancel button, sidebar, header)
+          if (e.target && e.target.closest && e.target.closest('#btn-cancel-draw, #btn-finish-poly, button, aside, header, input, select, label')) {
+            return;
+          }
           const p1 = interaction.drawStart;
           const p2 = interaction.drawCurrent;
           const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
 
-          // If user clicked point 1 without dragging on wall/dimension, stay in 2-click CAD mode so they can move & type exact length + Enter!
-          if (dist < 10 && (state.tool === 'wall' || state.tool === 'dimension')) {
+          // If user clicked point 1 without dragging on wall/dimension/rect-zone/stairs, stay in 2-click CAD mode!
+          const keepTwoClick = state.tool === 'wall' || state.tool === 'dimension' || (state.tool === 'zone' && state.zoneMode === 'rect') || state.tool === 'stairs';
+          if (dist < 10 && keepTwoClick) {
             renderLivePreview();
             return;
           }
@@ -5630,11 +5984,15 @@
               selectItem(newDim.id, 'structure');
             } else if (state.tool === 'zone') {
               if (state.zoneStyle === 'restricted') state.visibility.restricted = true;
+              if (state.zoneVisibility) state.zoneVisibility[state.zoneStyle] = true;
+              const zw = Math.abs(p2.x - p1.x);
+              const zh = Math.abs(p2.y - p1.y);
               const newZ = {
                 id: genId('st'), type: 'zone', zoneStyle: state.zoneStyle,
                 x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y),
-                width: Math.abs(p2.x - p1.x), height: Math.abs(p2.y - p1.y),
-                label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : state.zoneStyle === 'unused' ? 'พื้นที่ไม่ได้ใช้งาน' : 'พื้นที่ใหม่'
+                width: zw, height: zh,
+                label: getDefaultZoneLabel(state.zoneStyle),
+                ...(state.zoneStyle === 'vehicle_lane' ? { laneFlow: 'oneway', lanePattern: 'straight', laneAngle: zh > zw ? 90 : 0 } : {})
               };
               state.structures.push(newZ);
               selectItem(newZ.id, 'structure');
@@ -5672,12 +6030,15 @@
     function finishPolygonCreation() {
       if (interaction.polyPoints.length < 3) return;
       pushHistory();
+      if (state.zoneStyle === 'restricted') state.visibility.restricted = true;
+      if (state.zoneVisibility) state.zoneVisibility[state.zoneStyle] = true;
       const newPoly = {
         id: genId('st'),
         type: 'polygon',
         zoneStyle: state.zoneStyle,
         points: [...interaction.polyPoints],
-        label: state.zoneStyle === 'restricted' ? 'เขตห้ามเข้า' : state.zoneStyle === 'unused' ? 'พื้นที่ไม่ได้ใช้งาน' : 'อาคาร / พื้นที่'
+        label: getDefaultZoneLabel(state.zoneStyle),
+        ...(state.zoneStyle === 'vehicle_lane' ? { laneFlow: 'oneway', lanePattern: 'straight', laneAngle: 0 } : {})
       };
       state.structures.push(newPoly);
       cancelActiveDrawing();
@@ -5741,7 +6102,7 @@
 
       (fl.structures || []).forEach(st => {
         if (!isStructLayerVisible(st)) return;
-        if (st.zoneStyle === 'restricted' && !state.visibility.restricted) return;
+        if ((st.type === 'zone' || st.type === 'polygon') && !isZoneStyleVisible(st.zoneStyle)) return;
         if (st.type === 'dimension' && !state.visibility.dimensions) return;
         if (st.type === 'zone') {
           expand(st.x, st.y);
@@ -5875,7 +6236,7 @@
             id: fl.id,
             name: fl.name,
             bounds,
-            statsText: `กล้อง ${cams} • NVR ${nvrs} • Switch ${sws}${poes ? ` • PoE ${poes}` : ''}${rtrs ? ` • WiFi ${rtrs}` : ''}${pcs ? ` • PC ${pcs}` : ''}${mons ? ` • จอ ${mons}` : ''} • สายรวม ${cableM.toFixed(1)} m.`,
+            statsText: `CCTV ${cams} • NVR ${nvrs} • Switch ${sws}${poes ? ` • PoE ${poes}` : ''}${rtrs ? ` • WiFi ${rtrs}` : ''}${pcs ? ` • PC ${pcs}` : ''}${mons ? ` • Monitor ${mons}` : ''} • สายรวม ${cableM.toFixed(1)} m.`,
             layersHtml:
               `<g>${rawBgHtml}</g>` +
               `<g>${document.getElementById('layer-structure').innerHTML}</g>` +
@@ -5979,6 +6340,14 @@
     <pattern id="hatch-unused" width="12" height="12" patternUnits="userSpaceOnUse">
       <rect width="12" height="12" fill="rgba(138, 132, 120, 0.07)" />
       <path d="M -3 12 L 12 -3 M 0 15 L 15 0" stroke="#8a8478" stroke-opacity="0.6" stroke-width="1.2" />
+    </pattern>
+    <pattern id="hatch-machinery" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="rgba(234, 179, 8, 0.14)" />
+      <path d="M -3 14 L 14 -3 M 0 17 L 17 0" stroke="#eab308" stroke-opacity="0.72" stroke-width="1.6" />
+    </pattern>
+    <pattern id="hatch-staff" width="16" height="12" patternUnits="userSpaceOnUse">
+      <rect width="16" height="12" fill="rgba(56, 189, 248, 0.12)" />
+      <line x1="3" y1="6" x2="11" y2="6" stroke="#38bdf8" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" />
     </pattern>
     <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
       <stop offset="0%" stop-color="#9ca3af" stop-opacity="0.28" />
@@ -6163,8 +6532,12 @@
 
       document.getElementById('btn-undo').onclick = undo;
       document.getElementById('btn-redo').onclick = redo;
-      document.getElementById('btn-cancel-draw').onclick = () => { cancelActiveDrawing(); setTool('select'); };
-      document.getElementById('btn-finish-poly').onclick = finishPolygonCreation;
+      const btnCancelDraw = document.getElementById('btn-cancel-draw');
+      btnCancelDraw.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); cancelActiveDrawing(); setTool('select'); };
+      btnCancelDraw.onclick = (e) => { e.stopPropagation(); cancelActiveDrawing(); setTool('select'); };
+      const btnFinishPoly = document.getElementById('btn-finish-poly');
+      btnFinishPoly.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); finishPolygonCreation(); };
+      btnFinishPoly.onclick = (e) => { e.stopPropagation(); };
       document.getElementById('btn-close-inspector').onclick = clearSelection;
 
       document.getElementById('btn-zoom-in').onclick = () => {
@@ -6278,6 +6651,9 @@
               });
               state.structLayers = defL;
             }
+            if (parsed.zoneVisibility && typeof parsed.zoneVisibility === 'object') {
+              state.zoneVisibility = { ...createDefaultZoneVisibility(), ...parsed.zoneVisibility };
+            }
             applyActiveFloorToState(clean.activeFloorId);
             clearSelection();
             resetView();
@@ -6329,6 +6705,9 @@
             }
           });
           state.structLayers = defL;
+        }
+        if (saved.zoneVisibility && typeof saved.zoneVisibility === 'object') {
+          state.zoneVisibility = { ...createDefaultZoneVisibility(), ...saved.zoneVisibility };
         }
         applyActiveFloorToState(clean.activeFloorId);
         updateSaveStatus('saved');
